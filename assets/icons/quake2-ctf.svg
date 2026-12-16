@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="grad_quake2-ctf" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="48%" stop-color="#2563eb"/>
+      <stop offset="52%" stop-color="#dc2626"/>
+    </linearGradient>
+  </defs>
+  <path d="M 122 14 C 55 58, 32 150, 74 220 C 98 258, 134 275, 168 278 L 168 338 L 180 392 L 192 338 L 192 278 L 208 278 L 208 338 L 220 392 L 232 338 L 232 278 C 266 275, 302 258, 326 220 C 368 150, 345 58, 278 14 C 318 65, 322 145, 286 196 C 268 220, 248 232, 232 236 L 232 184 L 246 174 L 154 174 L 168 184 L 168 236 C 152 232, 132 220, 114 196 C 78 145, 82 65, 122 14 Z M 192 184 L 208 184 L 208 238 L 192 238 Z" fill="url(#grad_quake2-ctf)"/>
+</svg>

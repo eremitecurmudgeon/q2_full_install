@@ -1,0 +1,32 @@
+# Editor swap and backup files
+*.swp
+*.swo
+*~
+.#*
+
+# Installer logs and local test artifacts
+*.log
+log-install.log*
+.shellcheck*
+/container-test-logs/
+
+# Downloaded game archives and top-level extracted assets (never commit)
+*.zip
+*.pkz
+*.pak
+*.tar.gz
+*.tar.xz
+*.deb
+/baseq2/
+/ctf/
+/rogue/
+/xatrix/
+/3zb2/
+/jugfull/
+/yquake2/
+
+# Ignore everything inside assets/ by default, then whitelist required directories
+assets/*
+!assets/configs/
+!assets/docs/
+!assets/icons/

@@ -1,0 +1,367 @@
+<html>
+
+<head>
+<meta name="GENERATOR" content="Microsoft FrontPage 3.0">
+<title>Release Notes</title>
+</head>
+
+<body>
+<font size="3">
+
+<p></font><a name="TOP"><strong><font face="Times New Roman" size="5">QUAKE II MISSION
+PACK: THE RECKONING RELEASE NOTES</font></strong></a><font size="3"></p>
+
+<p></font><font face="Times New Roman" size="4"><u><strong>CONTENTS</strong></u></font><font
+size="3"> 
+
+<ul>
+  <li><a href="#INCOMPATIBILITIES AND TROUBLESHOOTING"><font face="Times New Roman">Incompatibilities
+    and Troubleshooting</font></a></li>
+  <li><a href="#SERVER CONFIGURATION AND NEW DEATHMATCH OPTIONS"><font face="Times New Roman">Server
+    Configuration and New Options</font></a></li>
+  <li><a href="#SAVING AND LOADING CO-OP GAMES"><font face="Times New Roman">Saving and
+    Loading Co-op Games</font></a></li>
+  <li><a href="#LEVEL LIST"><font face="Times New Roman">Level List</font></a></li>
+</ul>
+
+<p>&nbsp;</p>
+
+<p></font><a name="INCOMPATIBILITIES AND TROUBLESHOOTING"><font face="Times New Roman"
+size="4"><u><strong>INCOMPATIBILITIES AND TROUBLESHOOTING</strong></u></font></a><font
+size="3"> 
+
+<ul>
+  <p><u><font face="Times New Roman">FUZZY DESKTOP UPON QUITING GAME IN 3DFX OPENGL MODE</font></u></p>
+  <p><font face="Times New Roman">If you quit Quake Mission Pack and your Windows desktop
+  becomes fuzzy or out of sync ( fuzzy , horizontal lines ) , try restarting the computer
+  and go to your monitor settings ( in Windows Display Properties ) and set your monitor
+  refresh rate to match that of your 3Dfx Voodoo Graphics card ( usually 60hz vertical ) .</font></p>
+  <p><u><font face="Times New Roman">FUZZY / SCRATCHY AUDIO DURING CINEMATICS</font></u></p>
+  <p><font face="Times New Roman">If your audio skips or is scratchy during cinematics, then
+  try using a lower video resolution ( accessed from the Video options in the game ). When
+  this occurs, it tends to happen on slower systems running resolutions of 400x300 or
+  greater.</font></p>
+  <p><u><font face="Times New Roman">LOSS OF SOUND WHILE CHANGING MAPS</font></u></p>
+  <p><font face="Times New Roman">Older audio drivers may have issues with Quake II. If you
+  lose your audio / joystick support while changing maps, then contact your audio hardware
+  manufacturer to obtain updated drivers for your card. In the event that no updated drivers
+  are available, then audio can be restored by going to the Quake II console and typing:</font></p>
+  <p><font face="Times New Roman">snd_restart</font></p>
+  <p><u><font face="Times New Roman">CHOPPY FRAMERATE WHEN TURNING OR STRAFING</font></u></p>
+  <p><font face="Times New Roman">If you experience choppy framerate or jittery screen
+  updates when strafing and turning at the same time (or just turning in general), try going
+  to the console (hit the ~ key ) and enabling mouse filtering by typing:</font></p>
+  <p><font face="Times New Roman">m_filter 1</font></p>
+  <p><u><font face="Times New Roman">USING QUAKE II 3DFX ON A SYSTEM WITH BOTH VOODOO RUSH
+  AND VOODOO 2 INSTALLED</font></u></p>
+  <p><font face="Times New Roman">If you are experiencing difficulties trying to use your
+  Voodoo2 with Quake (i.e. Quake II is defaulting to your Voodoo Rush accelerator) the
+  following tips should prove useful in making this configuration work with Quake II.</font></p>
+  <p><font face="Times New Roman">1) Visit Alliance Semiconductors drivers web page (<a
+  HREF="http://www.alsc.com/promotion1/index.html">http://www.alsc.com/promotion1/index.html</a>)
+  and download/install the AT3D video drivers. The AT3D chipset driver will replace your
+  existing Voodoo Rush drivers and thus will only enable the 2D portion of your video card
+  and not the 3dfx chip.</font></p>
+  <p><font face="Times New Roman">2) Upon successfully replacing your Voodoo Rush drivers
+  with the AT3D drivers, click on Start &gt; Find &gt; Files or Folders &gt; and search for
+  &#145;GLIDE*.*&#146;. This will search the computer system for all Glide related files.
+  Delete these files from the system to ensure that there will be no version conflicts
+  between Glide ( note: the Voodoo Rush uses Glide v2.43 while the Voodoo2 uses Glide v2.5
+  and later ).</font></p>
+  <p><font face="Times New Roman">3) Upon successfully removing the Glide drivers, remove
+  your Voodoo2 card from Device Manager and restart the computer. Upon reboot, Windows 95
+  will redetect the Voodoo2 card and reinstall the proper drivers (Glide v2.5 and Direct3D
+  drivers). Note: You may need your Voodoo2 manufacturer's driver CD-ROM to complete this
+  process.</font></p>
+  <p><font face="Times New Roman">4) Using the 3dfx tab in your Display Properties (Click on
+  Start &gt; Settings &gt; Control Panels &gt; Display) ensure that the Voodoo2 card is
+  functioning properly and that the diagnostics for the Voodoo2 card verifies that Glide
+  v2.5 or later has been installed, if not, then reinstall the drivers from the
+  manufacturer's CD-ROM drivers disc.</font></p>
+  <p><font face="Times New Roman">5) Start Quake II and select 3dfx OpenGL from the menu
+  settings, then hit the ESC key to accept the settings. Quake II should now be utilizing
+  your Voodoo2 over the Voodoo Rush.</font></p>
+  <p><u><font face="Times New Roman">PROBLEMS SWITCHING VIDEO MODES IN WINDOWS NT WITH A
+  HERCULES STINGRAY 128/3D.</font></u></p>
+  <p><font face="Times New Roman">When running Windows NT with a Hercules Stingray 128/3D,
+  we have occasionally experienced a crash when attempting to switch to 3Dfx OpenGL in the
+  video menu, after starting the mission pack from the Compatibility Mode Shortcut. Please
+  continue to check the Hercules web site (www.hercules.com) for updated drivers.</font></p>
+  <p><u><font face="Times New Roman">BLACK SQUARES APPEAR AROUND THE BLASTS FROM THE PHALANX
+  CANNON.</font></u></p>
+  <p><font face="Times New Roman">This appears to be a driver related problem that is
+  specific to the Rendition v2.00 MiniGL driver, Viper V330 and Velocity 128 OpenGL ICD.
+  Please continue to check with your video card manufacturer for driver updates.</font></p>
+  <p><a href="#TOP"><strong><u><font face="Times New Roman">BACK TO TOP</font></u></strong></a></p>
+</ul>
+
+<p></font><a name="SERVER CONFIGURATION AND NEW DEATHMATCH OPTIONS"><font
+face="Times New Roman" size="4"><u><strong>SERVER CONFIGURATION AND NEW DEATHMATCH OPTIONS</strong></u></font></a><font
+size="3"> 
+
+<ul>
+  <p><u><font face="Times New Roman">DEATHMATCH FLAGS</font></u></p>
+  <p><font face="Times New Roman">Quake II Mission Pack: The Reckoning is a simple add-on to
+  the server. All of the normal/original deathmatch options apply, with the following
+  additional flag:</font></p>
+  <p><font face="Times New Roman">DF_DUALFIRE_DROP 65536</font></p>
+  <p><font face="Times New Roman">The following is a list of the recognized deathmatch flags
+  including the new one mentioned above.</font></p>
+  <p><font face="Times New Roman">DF_NO_HEALTH 1<br>
+  DF_NO_ITEMS 2<br>
+  DF_WEAPONS_STAY 4<br>
+  DF_NO_FALLING 8<br>
+  DF_INSTANT_ITEMS 16<br>
+  DF_SAME_LEVEL 32<br>
+  DF_SKINTEAMS 64<br>
+  DF_MODELTEAMS 128<br>
+  DF_NO_FRIENDLY_FIRE 256<br>
+  DF_SPAWN_FARTHEST 512<br>
+  DF_FORCE_RESPAWN 1024<br>
+  DF_NO_ARMOR 2048<br>
+  DF_ALLOW_EXIT 4096<br>
+  DF_INFINITE_AMMO 8192<br>
+  DF_QUAD_DROP 16384<br>
+  DF_FIXED_FOV 32768<br>
+  DF_DUALFIRE_DROP 65536</font></p>
+  <p><u><font face="Times New Roman">AUTOMATIC DOWNLOADING OF CUSTOM SKINS AND MODELS AND
+  MAPS.</font></u></p>
+  <p><font face="Times New Roman">The 3.15 update to Quake II (included with this mission
+  pack) allows for the automatic downloading of a servers custom player models/skins, player
+  sounds, and custom maps when you join a network game. This process will occur during the
+  loading of a new level if Quake II detects that the server has a player model/skin, sound,
+  or map that you don&#146;t have. </font></p>
+  <p><font face="Times New Roman">Automatically downloaded player models and skins will be
+  placed in your quake2\baseq2\players directory. Automatically downloaded maps will be
+  placed in your quake2\baseq2\maps directory.</font></p>
+  <p><strong><font face="Times New Roman">THESE DOWNLOADS DO USE YOUR HARD-DRIVE SPACE.</font></strong></p>
+  <p><font face="Times New Roman">THE SERVER can choose to turn these downloads ON and OFF
+  by typing the following commands at the console, which can be pulled down by tapping the
+  tilde (~) key.</font></p>
+  <table border="1" width="67%">
+    <tr>
+      <td width="50%"><u><font face="Times New Roman">Type this command:</font></u></td>
+      <td width="50%"><u><font face="Times New Roman">To do the following:</font></u></td>
+    </tr>
+    <tr>
+      <td width="50%"><font face="Times New Roman">ALLOW_DOWNLOAD_MODELS 0</font></td>
+      <td width="50%"><font face="Times New Roman">DISABLE downloading of custom player
+      models/skins</font></td>
+    </tr>
+    <tr>
+      <td width="50%"><font face="Times New Roman">ALLOW_DOWNLOAD_SOUNDS 0</font></td>
+      <td width="50%"><font face="Times New Roman">DISABLE downloading of custom player sounds</font></td>
+    </tr>
+    <tr>
+      <td width="50%"><font face="Times New Roman">ALLOW_DOWNLOAD_MAPS 0</font></td>
+      <td width="50%"><font face="Times New Roman">DISABLE downloading of custom maps</font></td>
+    </tr>
+    <tr>
+      <td width="50%"></font><font face="Times New Roman" size="3">ALLOW_DOWNLOAD_PLAYERS 0</font><font
+      size="3"></td>
+      <td width="50%"></font><font face="Times New Roman" size="3">DISABLE downloading of custom
+      </font><font size="3"><font face="Times New Roman">players</font></td>
+    </tr>
+    <tr>
+      <td width="50%"><font face="Times New Roman">ALLOW_DOWNLOAD_MODELS 1</font></td>
+      <td width="50%"><font face="Times New Roman">ENABLE downloading of custom player
+      models/skins</font></td>
+    </tr>
+    <tr>
+      <td width="50%"><font face="Times New Roman">ALLOW_DOWNLOAD_SOUNDS 1</font></td>
+      <td width="50%"><font face="Times New Roman">ENABLE downloading of custom player sounds</font></td>
+    </tr>
+    <tr>
+      <td width="50%"><font face="Times New Roman">ALLOW_DOWNLOAD_MAPS 1</font></td>
+      <td width="50%"><font face="Times New Roman">ENABLE downloading of custom maps</font></td>
+    </tr>
+    <tr>
+      <td width="50%"><font face="Times New Roman"></font></font><font size="3"
+      face="Times New Roman">ALLOW_DOWNLOAD_PLAYERS 1</font><font size="3"></td>
+      <td width="50%"></font><font size="3" face="Times New Roman">ENABLE downloading of custom
+      players</font><font size="3"><font face="Times New Roman"></font></td>
+    </tr>
+  </table>
+  <p></font><font face="Times New Roman" size="4"><strong>*Important note: Custom
+  models/skins, maps and sounds are NOT created by id Software, Xatrix Entertainment, or
+  Activision, and we are therefore not be responsible for the quality of those items and can
+  NOT offer customer support for those items.</strong></font><font size="3"></p>
+  <p><u><font face="Times New Roman">CONNECTION SPEED</font></u></p>
+  <p><font face="Times New Roman">This is a new option in the 3.15 version of Quake II.
+  &nbsp; </font>Make sure that this option is set to your current internet connection speed.
+  If this option is not set correctly you may experience unnecessary lag.</p>
+  <p></font><font face="Times New Roman" size="3"><a href="#TOP"><strong><u>BACK TO TOP</u></strong></a></font><font
+  size="3"></p>
+</ul>
+<strong>
+
+<p></font><a name="SAVING AND LOADING CO-OP GAMES"><font face="Times New Roman" size="4">SAVING
+AND LOADING CO-OP GAMES</font></a><font size="3"></p>
+</strong>
+
+<p><font face="Times New Roman">As much as we tried, this feature has never really been
+stable. There are a million technical reasons why, but we ultimately decided to put the
+feature in as-is due to popular demand. Multiplayer Save &amp; Load is very delicate, so
+you need to follow some simple rules:<strong> </strong></font>
+
+<ol>
+  <li><font face="Times New Roman">Have the server load a saved game. </font></li>
+  <li><font face="Times New Roman">Everyone else search for the server or connect manually;
+    once the server has loaded the saved game, it will be visible. </font></li>
+  <li><font face="Times New Roman">Everyone else join in--preferably in the original order. </font></li>
+  <li><font face="Times New Roman">You should be good to go. </font></li>
+</ol>
+
+<blockquote>
+  <blockquote>
+    <p><font face="Times New Roman">* The Server must completely load a map and be in the game
+    before the clients can load their maps. Consequently, the client may appear to do nothing
+    for quite some time--especially if the server is on a slow machine.</font></p>
+    <p><font face="Times New Roman">* If you follow the rules, your game will be fine. If
+    you're experiencing very strange problems like spawning in dead or wicked VIS problems,
+    it's probably because you're not doing something right. Go back, and follow steps 1-4
+    again. Patience will be rewarded... </font></p>
+  </blockquote>
+</blockquote>
+<strong>
+
+<blockquote>
+  <p><font face="Times New Roman">SAVE COOPERATIVE GAME<br>
+  </strong>If you are running a listen server, you can save your current game as you would
+  any single player game. Simply access the Save Menu under the Game option in the menu
+  system to save a game. NOTE: Only the server can save a cooperative multiplayer game;
+  players attached to the server will not be able to access the save option.</font></p>
+</blockquote>
+<strong>
+
+<blockquote>
+  <p><font face="Times New Roman">LOADING A COOPERATIVE GAME<br>
+  </strong>Pay special attention to the order in which specific players join the game. The
+  server saved game remembers this order and repeats it when clients connect back into the
+  restarted game. In order to retain the same weapons and inventory items, a client must
+  join the restarted game in the same order as he or she did when the game was originally
+  started.</font></p>
+  <p></font><font face="Times New Roman" size="3"><strong><u><a href="#TOP">BACK TO TOP</a><br>
+  </u></strong></font><font size="3"></p>
+</blockquote>
+
+<blockquote>
+</blockquote>
+
+<p></font><a name="LEVEL LIST"><font face="Times New Roman" size="4"><strong>LEVEL LIST</strong></font></a><font
+size="3"></p>
+
+<table border="1" width="28%">
+  <tr>
+    <td width="46%"><u><font face="Times New Roman">File Name:</font></u></td>
+    <td width="54%"><u><font face="Times New Roman">Map Name:</font></u></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xswamp</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;The Swamps&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xsewer1</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Sewers&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xsewer2</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Waste Sieve&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xcompnd1</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Outer Compound&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xcompnd2</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Inner Compound&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xreactor</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Core Reactor&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xware</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;The Warehouse&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xintell</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Intelligence Center&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">industry</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Industrial Facility&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">outbase</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Outer Base&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">w_treat</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Water Treatment Plant&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">badlands</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Badlands&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">refinery</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Refinery&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xhangar1</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Lower Hangars&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xhangar2</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;The Hangars&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xship</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Strogg Freighter&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xmoon1</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Cargo Bay&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xmoon2</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Command Center&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xdm1</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Munitions Dump&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xdm2</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Deadly Reckoning&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xdm3</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Reservoir Stroggs&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xdm4</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;The Sludge Pit&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xdm5</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Stomping Grounds&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xdm6</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;Hidden Agenda&quot;</font></td>
+  </tr>
+  <tr>
+    <td width="46%"><font face="Times New Roman">xdm7</font></td>
+    <td width="54%"><font face="Times New Roman">&quot;The XEdge&quot;</font></td>
+  </tr>
+</table>
+
+<blockquote>
+  <p></font><font face="Times New Roman" size="3"><a href="#TOP"><strong><u>BACK TO TOP</u></strong></a></font><font
+  size="3"></p>
+</blockquote>
+</font>
+</body>
+</html>
