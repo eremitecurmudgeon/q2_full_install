@@ -7,7 +7,7 @@ trap 'echo "ERROR: Command \"${BASH_COMMAND}\" failed on line ${LINENO} (exit co
 #                      QUAKE II YAMAGI SUITE INSTALLER
 #
 #  SPDX-License-Identifier: MIT
-#  Copyright (c) 2026 Eremite Curmudgeon (https://github.com)
+#  Copyright (c) 2026 Eremite Curmudgeon (https://github.com/eremitecurmudgeon
 #
 ################################################################################
 
