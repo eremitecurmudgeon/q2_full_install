@@ -6,6 +6,8 @@ trap 'echo "ERROR: Command \"${BASH_COMMAND}\" failed on line ${LINENO} (exit co
 #
 #                      QUAKE II YAMAGI SUITE INSTALLER
 #
+#  SPDX-License-Identifier: MIT
+#  Copyright (c) 2026 Eremite Curmudgeon (https://github.com)
 #
 ################################################################################
 
@@ -91,14 +93,10 @@ apt_opt=()
 
 log_file="$working_dir/$default_log_name"
 
-
-
 enable_logging=0
-
 
 user_home="$HOME"
 user_yq2="$user_home/.yq2"
-
 
 assets=$working_dir/assets
 
@@ -107,7 +105,6 @@ desktop_staging=$assets/desktop_entries
 downloads=$assets/downloads
 game_data=$assets/game_data
 icon_sources=$assets/icons
-doc_sources=$assets/docs
 game_configs=$assets/configs
 uninstall_mode=0
 
@@ -517,7 +514,6 @@ declare -A desktop_dirs2names=(
         [3zb2]="3rd Zigock Bot II"
         [3zb2-html]="3rd Zigock Users Guide"
         [baseq2]="Quake II"
-        [baseq2-html]="Quake II Manual"
         [ctf]="Three Wave Capture The Flag"
         [jugfull]="Juggernaut: The New Story"
         [rogue]="Ground Zero"
@@ -1364,8 +1360,6 @@ download_game_data() {
 
 
 prepare_game_data() {
-        local doc_game_dir game_name
-
         # HIGH RES MODELS SKINS, TEXTURES, MONSTER FOOTSTEP SOUNDS
 
         cd_and_log "$downloads"
@@ -1394,22 +1388,14 @@ prepare_game_data() {
 
         # INSTALL DOCS INTO CENTRALIZED $game_data/docs/<game_name>/
 
-        mkdir "${v_opt[@]}" -p "$game_data/docs"
+        mkdir "${v_opt[@]}" -p "$game_data/docs/baseq2"
 
         if [ -d "$game_data/baseq2/docs" ] ; then
-                mkdir "${v_opt[@]}" -p "$game_data/docs/baseq2"
                 mv "${v_opt[@]}" -f "$game_data/baseq2/docs/"* "$game_data/docs/baseq2/"
                 rmdir "${v_opt[@]}" "$game_data/baseq2/docs"
         fi
 
-
-        for doc_game_dir in "$doc_sources"/* ; do
-                [[ -d "$doc_game_dir/docs" ]] || continue
-                game_name=$(basename "$doc_game_dir")
-                mkdir "${v_opt[@]}" -p "$game_data/docs/$game_name"
-                cp "${v_opt[@]}" -rf "$doc_game_dir/docs/"* "$game_data/docs/$game_name/"
-        done
-
+        cp "${v_opt[@]}" -f "$assets/Quake2_Keyboard_Map.pdf" "$game_data/docs/baseq2/"
 }
 
 
@@ -1665,6 +1651,7 @@ install_user_configs() {
         local -a recommended_cvars=(
                 'aimfix|1|Fix vanilla Quake II crosshair bullet drift'
                 'g_monsterfootsteps|1|Enable downloaded Yamagi monster footstep sounds'
+                'g_disruptor|1|Ground Zero: enable cut Disruptor weapon and ammo spawns'
                 'r_retexturing|1|Enable downloaded Yamagi high-resolution textures and models'
                 'ogg_enable|1|Enable downloaded Yamagi OGG soundtrack'
                 's_openal|1|Enable OpenAL 3D positional audio'
@@ -1746,7 +1733,6 @@ install_desktop_entries() {
                 [3zb2]="Bots for Deathmatches or Capture The Flag"
                 [3zb2-html]="HTML Document"
                 [baseq2]="The Classic First Person Shooter"
-                [baseq2-html]="HTML Document"
                 [ctf]="Team Play for Quake II"
                 [jugfull]="Unofficial Quake II Mod"
                 [rogue]="Quake II: Mission Pack 2: Ground Zero"
@@ -1756,7 +1742,6 @@ install_desktop_entries() {
         )
 
         local -A desktop_dirs2manualpath=(
-                [baseq2-html]="file://$dir_game_share/docs/baseq2/Manual.html"
                 [3zb2-html]="file://$dir_game_share/docs/3zb2/3rd%%20Zigock%%20II%%20Users%%20Guide%%20v0.93.htm"
         )
 
@@ -1778,7 +1763,7 @@ install_desktop_entries() {
 
         for dir_name in "${!desktop_dirs2names[@]}" ; do
 
-                if [ "$dir_name" == "3zb2-html" ] || [ "$dir_name" == "baseq2-html" ] ; then
+                if [ "$dir_name" == "3zb2-html" ] ; then
 
                         cat <<- _desktop_html_entry_ > "$desktop_staging"/quake2-"$dir_name".desktop
 			[Desktop Entry]

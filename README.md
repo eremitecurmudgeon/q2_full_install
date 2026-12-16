@@ -17,6 +17,7 @@ An automated installer and build script for the Yamagi Quake II (`yquake2`) soft
 - [Command-Line Options](#command-line-options)
 - [Default Directory Locations](#default-directory-locations)
 - [Cvars & `autoexec.cfg` Enhancements](#cvars--autoexeccfg-enhancements)
+- [Contributing, Disclaimer & License](#contributing-disclaimer--license)
 
 ---
 
@@ -26,9 +27,9 @@ An automated installer and build script for the Yamagi Quake II (`yquake2`) soft
 - **Source Compilation:** Builds `yquake2` along with `3zb2`, `baseq2`, `ctf`, `rogue`, `smd`, `xatrix`, and `zaero` from upstream Git repositories (`jugfull` is installed from downloaded game data and requires no compiled binary).
 - **Pre-Flight System Checks:** Validates Bash version (`4.3+`), Linux distribution compatibility, free disk space (`8.0 GiB` recommended minimum), external host reachability, system RAM (`3.5 GiB` total / `1.5 GiB` usable), and display/DRI graphics capabilities.
 - **Automated Smoke Tests:** Verifies SDL3 linkage, shared library resolution, binary `PATH` symlink, file/directory permissions, desktop entry validation, SVG icons, renderer startup (`ref_gl4`, `ref_vk`), and mod launches (automatically skipping GUI renderer checks in headless sessions).
-- **Non-Clobbering Configuration:** Installs default `config.cfg` and `autoexec.cfg` files into `/home/<username>/.yq2/baseq2/` on fresh installs while leaving existing tuned Yamagi configurations untouched. Enables new Yamagi game enhancements in existing legacy configs without overwriting user settings, after creating backups.
-- **Keyboard and Mouse Pre-Configured:** Controls are pre-mapped out of the box, with full documentation and a keyboard map provided in the desktop Applications menu alongside game launchers.
-- **Complete Original Documentation:** Collects and installs available manuals and documentation from the original game distributions and source repositories.
+- **Non-Clobbering Configuration:** Installs default `config.cfg` and `autoexec.cfg` files into `~/.yq2/baseq2/` on fresh installs while leaving existing tuned Yamagi configurations untouched. Enables new Yamagi enhancements in existing legacy configs without overwriting user settings, after creating backups.
+- **Keyboard and Mouse Pre-Configured:** Controls are pre-mapped out of the box, with upstream documentation and a custom keyboard map provided in the desktop Applications menu alongside game launchers.
+- **Complete Yamagi & Mod Documentation:** Collects and installs available documentation from the upstream Yamagi repositories and mod distributions on the fly during installation.
 - **Optional Plain-Text Logging:** Disabled by default and enabled via `--write-log` (default filename: `./log-install.log`, prefixed with `log-` to prevent accidental deletion during `install*` tab completion).
 
 ---
@@ -36,16 +37,16 @@ An automated installer and build script for the Yamagi Quake II (`yquake2`) soft
 ## Minimum Requirements
 
 ### Supported Linux Operating System
-Requires a Linux kernel. Debian and many of the most popular Debian-derivative distributions are supported out of the box (see [Supported Distributions](#supported-distributions)):
+Requires a Linux kernel. Debian and popular Debian-derivative distributions are supported out of the box (see [Supported Distributions](#supported-distributions)):
 - Unlisted Debian derivatives can be tested using `--any-debian-distro`.
-- Non-Debian Linux distributions can be attempted by advanced users using `--any-linux-distro` after reading the full documentation and [Developer & Testing Options](#developer--testing-options).
+- Non-Debian Linux distributions can be attempted by advanced users using `--any-linux-distro` after reading the documentation and [Developer & Testing Options](#developer--testing-options).
 
-### Free Disk Space (`8.0 GiB` Total Recommended Minimum)
+### Free Disk Space (`8.0 GiB` Recommended Minimum)
 
 | Allocation | Approximate Size | Notes |
 | :--- | :--- | :--- |
 | **Game Data, Source Builds & Downloads** | `~6.5 GiB` | Worst-case peak with `--save-all` enabled |
-| **System Dependencies (`apt-get` overhead)** | `~1.1 GiB` | Worst-case on a fresh minimal Debian 13 install (`~0.85–1.05 GiB` on Debian 12 / Ubuntu 24.04; less if desktop dev tools are already installed) |
+| **System Dependencies (`apt-get` overhead)** | `~1.1 GiB` | Worst-case on minimal Debian 13 (`~0.85–1.05 GiB` on Debian 12 / Ubuntu 24.04; less if dev tools are already installed) |
 | **Combined Total Free Space Required** | **`~7.6 GiB`** | **`8.0 GiB` recommended for safe headroom** |
 
 ### Regular User Account with `sudo`
@@ -53,7 +54,7 @@ Run `./install.sh` as a standard non-root user. The script authenticates `sudo` 
 
 > **Note for Minimal Debian Installations:** If you installed Debian using a `netinst` ISO and set a root password during setup, `sudo` may not be installed by default. Install `sudo` and add your user to the `sudo` group before running `install.sh` (log out and back in afterward):
 > ```bash
-> su -c "apt-get update && apt-get install -y sudo && usermod -aG sudo \$USER"
+> su -c "apt-get update && apt-get install -y sudo && usermod -aG sudo $USER"
 > ```
 
 ### Internet Access
@@ -115,8 +116,6 @@ Required to install system packages via `apt-get`, clone source repositories fro
 
 ## Supported Distributions
 
-The installer explicitly validates the following Linux distributions:
-
 | Distribution | Supported Versions | Notes |
 | :--- | :--- | :--- |
 | **Debian** | `12`, `13` or newer | Native support |
@@ -128,8 +127,8 @@ The installer explicitly validates the following Linux distributions:
 | **Zorin OS** | `17`, `18` or newer | Ubuntu-based |
 | **ChromeOS (Crostini)** | Debian 12+ container | Auto-detected via Crostini markers (`/dev/.cros_milestone` or `cros.list`) |
 
-- **Unlisted Debian Derivatives:** By default, non-Linux operating systems are rejected unconditionally and unlisted Debian variants are blocked. To attempt an install on an unlisted Debian derivative, see [Developer & Testing Options](#developer--testing-options).
-- **Other Linux Distros:** Non-Debian Linux distributions are rejected by default. If you have installed Debian package management tools on a non-Debian Linux system and wish to test an installation, see [Developer & Testing Options](#developer--testing-options), read all the documentation, and have a look at the shell script code.
+- **Unlisted Debian Derivatives:** Non-Linux operating systems are rejected unconditionally and unlisted Debian variants are blocked by default. To attempt an install on an unlisted Debian derivative, see [Developer & Testing Options](#developer--testing-options).
+- **Other Linux Distros:** Non-Debian Linux distributions are rejected by default. If you have installed Debian package management tools on a non-Debian Linux system and wish to test an installation, see [Developer & Testing Options](#developer--testing-options), read the documentation, and inspect the script code.
 
 ---
 
@@ -139,7 +138,7 @@ If you are installing on a Chromebook using the ChromeOS Linux development envir
 
 1. **Resize the Linux Disk:** ChromeOS allocates `~10 GB` by default. Increase the Linux disk size to at least **15–20 GB** in **Settings → Developers → Linux development environment** before running `./install.sh`.
 2. **Graphics Renderer:** Crostini's VirtIO-GPU (`virgl`) supports OpenGL well (`vid_renderer "gl4"` or `"gl3"`). Vulkan (`ref_vk`) availability depends on whether your Chromebook hardware supports `venus` Vulkan passthrough.
-3. **Mouse Pointer Lock (360-Degree Turning):** In first-person shooters, moving the mouse turns your view continuously while the cursor stays locked in the center of the window. In ChromeOS, Crostini Linux windows may allow the cursor to hit the screen edge, stopping your view from turning further. To fix this, open the Chrome address bar, navigate to `chrome://flags/#exo-pointer-lock`, set the flag to **Enabled**, and restart Chrome.
+3. **Mouse Pointer Lock (360-Degree Turning):** In ChromeOS, Crostini Linux windows may allow the cursor to hit the screen edge, stopping your view from turning further. To fix this, navigate to `chrome://flags/#exo-pointer-lock` in Chrome, set the flag to **Enabled**, and restart Chrome.
 
 ---
 
@@ -190,7 +189,7 @@ If you are installing on a Chromebook using the ChromeOS Linux development envir
 
 ## Cvars & `autoexec.cfg` Enhancements
 
-Full documentation for all Yamagi Quake II console variables (cvars) is installed locally and accessible directly from the desktop Applications menu (under **Quake II Documentation** / **Yamagi Quake II Cvars**).
+Full documentation for all Yamagi Quake II console variables (cvars) is installed locally and accessible directly from the desktop Applications menu (under **All Quake II Documents**).
 
 On fresh installs, the installer writes a pre-tuned `autoexec.cfg` to `~/.yq2/baseq2/autoexec.cfg`. If an existing non-Yamagi `autoexec.cfg` is detected, the installer backs it up and appends the following Yamagi-specific cvars (most of which do not have in-game menu options):
 
@@ -239,6 +238,21 @@ ogg_ignoretrack0 "1"           // Keep music playing after mission objectives
 ogg_pausewithgame "1"          // Pause OGG soundtrack when game is paused
 ```
 
-### External Cvar & Console References
+### External References & Guides
 - [Yamagi Quake II Cvar List](https://github.com/yquake2/yquake2/blob/master/doc/040_cvarlist.md) (upstream documentation)
 - [Vanilla Quake II v3.20 Console Commands & Cvars](https://www.eecis.udel.edu/~portnoi/quake/quakeiicom.html) (JakFrost reference)
+- [Quake II Gameplay, Enemies & Items Guide](https://quake.fandom.com/wiki/Quake_II) (Quake Wiki)
+
+---
+
+## Contributing, Disclaimer & License
+
+### Contributing
+Bug reports, distribution compatibility feedback, improvements, and pull requests are welcome at [github.com/eremitecurmudgeon/q2_full_install](https://github.com/eremitecurmudgeon/q2_full_install). Please preserve existing authorship and license notices when modifying or redistributing this script.
+
+### Third-Party Content & Credits
+This repository provides installation automation only and does not host, bundle, or claim ownership of any commercial game assets or upstream engine source code. Game data and soundtrack files are fetched directly by the user from external mirrors during script execution. All rights to Quake II, its official mission packs, community expansions, soundtrack, and engine ports remain with their respective creators and rights holders (id Software, Rogue Entertainment, Xatrix Entertainment, Team Evolve, Sonic Mayhem, and the Yamagi Quake II project).
+
+### Author & License
+**Copyright (c) 2026 [Eremite Curmudgeon](https://github.com/eremitecurmudgeon)**  
+Licensed under the **MIT License** — see the [`LICENSE`](LICENSE) file for full terms.

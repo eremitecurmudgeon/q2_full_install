@@ -20,6 +20,7 @@ Contents:
     Command-Line Options
     Default Directory Locations
     Cvars & autoexec.cfg Enhancements
+    Contributing, Disclaimer & License
 
 ================================================================================
   FEATURES
@@ -50,12 +51,12 @@ Contents:
     after making backups.
 
   * Keyboard and Mouse Pre-Configured: Controls are pre-mapped out of the box,
-    with full documentation and a keyboard map provided in the desktop
-    Applications menu alongside game launchers.
+    with upstream documentation and a custom keyboard map provided in the
+    desktop Applications menu alongside game launchers.
 
-  * Complete Original Documentation: Collects and installs available manuals
-    and documentation from the original game distributions and source
-    repositories.
+  * Complete Yamagi & Mod Documentation: Collects and installs available
+    documentation from the upstream Yamagi repositories and mod distributions
+    on the fly during installation.
 
   * Optional Plain-Text Logging: Logging is disabled by default and can be
     enabled with --write-log (default filename: ./log-install.log, prefixed with
@@ -246,7 +247,7 @@ Contents:
 
   Full documentation for all Yamagi Quake II console variables (cvars) is
   installed locally and accessible directly from the desktop Applications menu
-  (under "Quake II Documentation" / "Yamagi Quake II Cvars").
+  (under "All Quake II Documents").
 
   On fresh installs, the installer writes a pre-tuned autoexec.cfg to
   ~/.yq2/baseq2/autoexec.cfg. If an existing non-Yamagi autoexec.cfg is
@@ -290,8 +291,35 @@ Contents:
     ogg_ignoretrack0 "1"           Keep music playing after mission objectives
     ogg_pausewithgame "1"          Pause OGG soundtrack when game is paused
 
-  External Cvar & Console References:
+  External References & Guides:
     * Yamagi Quake II Cvar List (upstream documentation):
       https://github.com/yquake2/yquake2/blob/master/doc/040_cvarlist.md
     * Vanilla Quake II v3.20 Console Commands & Cvars (JakFrost reference):
       https://www.eecis.udel.edu/~portnoi/quake/quakeiicom.html
+    * Quake II Gameplay, Enemies & Items Guide (Quake Wiki):
+      https://quake.fandom.com/wiki/Quake_II
+
+================================================================================
+  CONTRIBUTING, DISCLAIMER & LICENSE
+================================================================================
+
+  Contributing:
+    Bug reports, distro compatibility feedback, improvements, and pull requests
+    are welcome at https://github.com/eremitecurmudgeon/q2_full_install.
+    Please keep existing authorship notices intact when modifying or
+    redistributing this script.
+
+  Third-Party Content & Credits:
+    This repository provides installation automation only and does not host,
+    bundle, or claim ownership of any commercial game assets or upstream engine
+    code. Game data and soundtrack files are fetched directly by the user from
+    external mirrors during execution. All rights to Quake II, its official
+    mission packs, community expansions, soundtrack, and engine ports remain
+    with their respective creators and rights holders (id Software, Rogue
+    Entertainment, Xatrix Entertainment, Team Evolve, Sonic Mayhem, and the
+    Yamagi Quake II project).
+
+  Author & License:
+    Copyright (c) 2026 Eremite Curmudgeon
+    https://github.com/eremitecurmudgeon
+    Licensed under the MIT License (see the LICENSE file for full terms).

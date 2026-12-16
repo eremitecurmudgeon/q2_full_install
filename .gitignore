@@ -10,23 +10,16 @@ log-install.log*
 .shellcheck*
 /container-test-logs/
 
-# Downloaded game archives and top-level extracted assets (never commit)
+# Downloaded game archives and extracted assets (never commit)
 *.zip
 *.pkz
 *.pak
 *.tar.gz
 *.tar.xz
 *.deb
-/baseq2/
-/ctf/
-/rogue/
-/xatrix/
-/3zb2/
-/jugfull/
-/yquake2/
 
-# Ignore everything inside assets/ by default, then whitelist required directories
+# Ignore everything inside assets/ by default, then whitelist required files/directories
 assets/*
 !assets/configs/
-!assets/docs/
 !assets/icons/
+!assets/Quake2_Keyboard_Map.pdf
