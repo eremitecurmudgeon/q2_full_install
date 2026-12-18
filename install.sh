@@ -850,32 +850,48 @@ check_internet_access() {
                 probe_method="dev_tcp"
         fi
 
+        local attempt
         for url in "${internet_check_urls[@]}" ; do
                 reachable=0
-                case "$probe_method" in
-                        wget)
-                                wget --quiet --timeout=10 --tries=1 --max-redirect=5 -O /dev/null "$url" >/dev/null 2>&1 && reachable=1
-                                ;;
-                        curl)
-                                curl -fsSL --connect-timeout 5 --max-time 10 --range 0-0 -o /dev/null "$url" >/dev/null 2>&1 && reachable=1
-                                ;;
-                        python3)
-                                python3 -c "import urllib.request; urllib.request.urlopen('$url', timeout=10)" >/dev/null 2>&1 && reachable=1
-                                ;;
-                        dev_tcp)
-                                host="${url#https://}"
-                                host="${host%%/*}"
-                                timeout 5 bash -c "exec 3<>/dev/tcp/${host}/443" 2>/dev/null && reachable=1
-                                ;;
-                esac
+                for attempt in 1 2 3 ; do
+                        case "$probe_method" in
+                                wget)
+                                        wget --quiet --timeout=10 --tries=1 \
+                                                --max-redirect=5 -O /dev/null \
+                                                "$url" >/dev/null 2>&1 && \
+                                                reachable=1
+                                        ;;
+                                curl)
+                                        curl -fsSL --connect-timeout 5 \
+                                                --max-time 10 --range 0-0 \
+                                                -o /dev/null "$url" \
+                                                >/dev/null 2>&1 && reachable=1
+                                        ;;
+                                python3)
+                                        python3 -c \
+                                                "import urllib.request; urllib.request.urlopen('$url', timeout=10)" \
+                                                >/dev/null 2>&1 && reachable=1
+                                        ;;
+                                dev_tcp)
+                                        host="${url#https://}"
+                                        host="${host%%/*}"
+                                        timeout 5 bash -c \
+                                                "exec 3<>/dev/tcp/${host}/443" \
+                                                2>/dev/null && reachable=1
+                                        ;;
+                        esac
+
+
+                        (( reachable == 1 )) && break
+                        (( attempt < 3 )) && sleep 2
+                done
 
                 if (( reachable == 0 )) ; then
                         failed_urls+=("$url")
                         if [[ "$url" == *"github.com"* ]] ; then
                                 core_internet_ok=0
                         else
-
-                                # CHECK IF ANY ASSET HOSTED ON THIS MIRROR STILL NEEDS TO BE DOWNLOADED
+                                # CHECK IF ASSET ON MIRROR NEEDS DOWNLOAD
                                 mirror_needed=0
                                 for filename in "${asset_download_order[@]}" ; do
                                         if [[ "${asset_files2urls[$filename]}" == "$url"* ]] ; then
