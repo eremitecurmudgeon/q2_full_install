@@ -7,7 +7,7 @@ trap 'echo "ERROR: Command \"${BASH_COMMAND}\" failed on line ${LINENO} (exit co
 #                      QUAKE II YAMAGI SUITE INSTALLER
 #
 #  SPDX-License-Identifier: MIT
-#  Copyright (c) 2026 Eremite Curmudgeon (https://github.com/eremitecurmudgeon
+#  Copyright (c) 2026 Eremite Curmudgeon (https://github.com/eremitecurmudgeon)
 #
 ################################################################################
 
@@ -55,10 +55,7 @@ trap 'echo "ERROR: Command \"${BASH_COMMAND}\" failed on line ${LINENO} (exit co
 
 
 ################################################################################
-#
 #  IT HAS TO BE BASH >= 4.3 OR WE BAIL
-#
-################################################################################
 
 
 if [ -z "${BASH_VERSION:-}" ]; then
@@ -73,10 +70,7 @@ fi
 
 
 ################################################################################
-#
 #  SET DEFAULT VALUES
-#
-################################################################################
 
 
 working_dir=$PWD
@@ -106,12 +100,14 @@ downloads=$assets/downloads
 game_data=$assets/game_data
 icon_sources=$assets/icons
 game_configs=$assets/configs
+user_mod_cfgs=$assets/user_mod_cfgs
 uninstall_mode=0
 
 delete_builds=1
+delete_desktop_entries=1
 delete_downloads=1
 delete_game_data=1
-delete_desktop_entries=1
+delete_user_mod_cfgs=1
 
 dir_local=/usr/local
 bin_symlink=$dir_local/bin/quake2
@@ -132,10 +128,7 @@ build_sdl3_from_source=1
 
 
 ################################################################################
-#
 #  COMMAND LINE OPTION PARSING
-#
-################################################################################
 
 
 print_usage() {
@@ -266,6 +259,7 @@ parse_args() {
                                 delete_downloads=0
                                 delete_game_data=0
                                 delete_desktop_entries=0
+                                delete_user_mod_cfgs=0
                                 shift
                                 ;;
                         --any-debian-distro)
@@ -355,10 +349,7 @@ fi
 
 
 ################################################################################
-#
 #  FUNCTIONS TO REPLACE ECHO AND CONTROL VERBOSITY
-#
-################################################################################
 
 
 # PRINT MESSAGE ONLY WHEN CURRENT VERBOSITY >= REQUIRED LEVEL (DEFAULT: 1)
@@ -390,10 +381,7 @@ run_quietly_if_silent() {
 
 
 ################################################################################
-#
 #  PRINT OPENING BANNER
-#
-################################################################################
 
 print_banner() {
         # AVOID PRINTING TWICE WHEN RE-EXECING UNDER systemd-inhibit
@@ -439,10 +427,7 @@ print_banner
 
 
 ################################################################################
-#
 #  CHECK RUNNING AS A REGULAR USER AND CACHE SUDO CREDENTIALS
-#
-################################################################################
 
 
 if [[ $EUID -eq 0 ]]; then
@@ -487,6 +472,11 @@ cleanup_sudo() {
                 sudo_keepalive_pid=""
         fi
 
+        # REMOVE TEMPORARY SMOKE-TEST CONFIG DIRECTORY IF PRESENT
+        if [[ -n "${user_home:-}" && -d "$user_home/.yq2_smoketest" ]] ; then
+                rm -rf "${user_home:?}/.yq2_smoketest" 2>/dev/null || true
+        fi
+
         # RESTORE X11 SCREEN SAVER AND DPMS IF DISABLED
         if [[ -n "${DISPLAY:-}" ]] && command -v xset >/dev/null 2>&1 ; then
                 xset s on +dpms >/dev/null 2>&1 || true
@@ -503,10 +493,7 @@ fi
 
 
 ################################################################################
-#
 #  INITIALIZE GLOBAL CONFIGURATION AND SHARED STATE
-#
-################################################################################
 
 declare -a config_install_notes=()
 
@@ -544,12 +531,17 @@ declare -A system_check_output=(
 
 mirror_only_outage=0
 
+smoketest_failures=0
+smoketest_skipped=0
+
 declare -A smoketest_status=(
         [sdl3_linkage]=""
         [missing_libs]=""
         [quake2_symlink]=""
         [share_file_perms]=""
         [share_dir_perms]=""
+        [share_cfg_layout]=""
+        [user_cfg_layout]=""
         [desktop_validate]=""
         [system_icons]=""
         [renderer_gl4]=""
@@ -569,6 +561,8 @@ declare -A smoketest_output=(
         [quake2_symlink]=""
         [share_file_perms]=""
         [share_dir_perms]=""
+        [share_cfg_layout]=""
+        [user_cfg_layout]=""
         [desktop_validate]=""
         [system_icons]=""
         [renderer_gl4]=""
@@ -582,16 +576,9 @@ declare -A smoketest_output=(
         [mod_zaero]=""
 )
 
-smoketest_failures=0
-smoketest_skipped=0
-
-
 
 ################################################################################
-#
 #  PRE-FLIGHT SYSTEM CHECK FUNCTIONS
-#
-################################################################################
 
 declare -a asset_download_order=(
         "textures.zip"
@@ -1069,10 +1056,7 @@ run_preflight_checks() {
 
 
 ################################################################################
-#
 #  INSTALL PREREQUISITES
-#
-################################################################################
 
 
 install_prerequisites() {
@@ -1190,10 +1174,74 @@ install_prerequisites() {
 
 
 ################################################################################
-#
-#  DIRECTORY PREP
-#
+#  BACKUP USER CONFIGS
+
+
+backup_user_configs() {
+
+        # SYMLINK CHECK AND DEFENSE
+        if [[ -L "$user_yq2" && ! -d "$user_yq2" ]] ; then
+                echo -e "\n ERROR: $user_yq2 is a broken symlink (-> $(readlink "$user_yq2"))." >&2
+                echo -e " Fix or remove the broken symlink and re-run.\n" >&2
+                exit 1
+        fi
+
+        [[ -d "$user_yq2" ]] || return 0
+
+        local backup_ts
+        backup_ts=$(date '+%Y%m%d-%H%M%S')
+
+        local cfg_file dir_part base_part lower_base lower_path rel_dir
+        local backup_dir="$user_yq2/backups/pre-install-$backup_ts"
+        local backed_up=0
+
+        while IFS= read -r -d '' cfg_file ; do
+                dir_part="${cfg_file%/*}"
+                base_part="${cfg_file##*/}"
+                lower_base="${base_part,,}"
+                lower_path="$dir_part/$lower_base"
+                rel_dir="${dir_part#"$user_yq2"}"
+
+                # BACK UP ORIGINAL UNMODIFIED FILE INTO TIMESTAMPED BACKUP SUBDIR
+                mkdir "${v_opt[@]}" -p "${backup_dir}${rel_dir}"
+                cp "${v_opt[@]}" -p "$cfg_file" \
+                        "${backup_dir}${rel_dir}/${base_part}"
+                backed_up=$((backed_up + 1))
+
+                # STRIP \r FROM \r\n IN LEGACY WINDOWS FILES (PRESERVE SYMLINKS)
+                if grep -q $'\r' "$cfg_file" ; then
+                        sed -i --follow-symlinks 's/\r$//' "$cfg_file"
+                fi
+
+                # NORMALIZE MIXED/UPPERCASE *.CFG TO LOWERCASE ON LINUX
+                if [[ "$base_part" != "$lower_base" ]] ; then
+                        if [[ ! -e "$lower_path" ]] ; then
+                                mv "${v_opt[@]}" "$cfg_file" "$lower_path"
+                                config_install_notes+=(
+                                        "Renamed ${rel_dir#/}/$base_part to $lower_base"
+                                )
+                        else
+                                rm "${rm_v_opt[@]}" -f "$cfg_file"
+                                config_install_notes+=(
+                                        "Removed duplicate ${rel_dir#/}/$base_part (kept $lower_base)"
+                                )
+                        fi
+                fi
+        done < <(find -H "$user_yq2" -maxdepth 2 \( -type f -o -xtype f \) \
+                -iname '*.cfg' ! -path "$user_yq2/backups/*" -print0)
+
+        if (( backed_up > 0 )) ; then
+                log_msg 1 "\n Backed up $backed_up existing config file(s) to $backup_dir\n"
+                config_install_notes+=(
+                        "Backed up $backed_up existing config(s) to $backup_dir"
+                )
+        fi
+}
+
+
+
 ################################################################################
+#  DIRECTORY PREP
 
 
 prepare_directories() {
@@ -1225,6 +1273,11 @@ prepare_directories() {
                 mkdir "${v_opt[@]}" -p "$desktop_staging"
         fi
 
+        if [ -d "$user_mod_cfgs" ] ; then
+                rm "${rm_v_opt[@]}" -rf "${user_mod_cfgs:?}"/*
+        else
+                mkdir "${v_opt[@]}" -p "$user_mod_cfgs"
+        fi
 
         if [ -d "$dir_game_lib" ] ;    then sudo rm "${rm_v_opt[@]}" -rf "${dir_game_lib:?}"/* ;    fi
         if [ -d "$dir_game_share" ] ;  then sudo rm "${rm_v_opt[@]}" -rf "${dir_game_share:?}"/* ;  fi
@@ -1238,12 +1291,8 @@ prepare_directories() {
 }
 
 
-
 ################################################################################
-#
 #  DOWNLOAD GAME DATA
-#
-################################################################################
 
 
 download_game_data() {
@@ -1353,10 +1402,7 @@ download_game_data() {
 
 
 ################################################################################
-#
 #  PREPARE GAME DATA
-#
-################################################################################
 
 
 prepare_game_data() {
@@ -1371,20 +1417,29 @@ prepare_game_data() {
                 rm "${rm_v_opt[@]}" -f footsteps.pkz models.zip textures.zip
         fi
 
-
         # QUAKE II DATA WITH MUSIC JUGFULL ROGUE SMD AND XATRIX
 
         unzip "${unzip_opt[@]}" -o "$downloads/Quake 2.zip" -d "$game_data"
 
+        # RESCUE EXAMPLE CTF SERVER CONFIG FOR USER ~/.yq2/ctf/ BEFORE PURGING CFGS
+        if [[ -f "$game_data/Quake 2/ctf/server.cfg" ]] ; then
+                mkdir "${v_opt[@]}" -p "$user_mod_cfgs/ctf"
+                cp "${v_opt[@]}" -f "$game_data/Quake 2/ctf/server.cfg" \
+                        "$user_mod_cfgs/ctf/server.cfg"
+        fi
+
         rm "${rm_v_opt[@]}" -f "$game_data/Quake 2"/*{,/*}.{dll,exe,ini}
         rm "${rm_v_opt[@]}" -f "$game_data/Quake 2"/*/music/{0,1}{0..9}.ogg
+        find "$game_data/Quake 2" -type f -iname '*.cfg' -delete
 
         mv "${v_opt[@]}" -f "$game_data/Quake 2"/* "$game_data/"
         rmdir "${v_opt[@]}" "$game_data/Quake 2"
 
+        # IF WE CAN DELETE AS WE GO
         if [ "$delete_downloads" == "1" ] ; then
                 rm "${rm_v_opt[@]}" -f "$downloads/Quake 2.zip"
         fi
+
 
         # INSTALL DOCS INTO CENTRALIZED $game_data/docs/<game_name>/
 
@@ -1401,10 +1456,7 @@ prepare_game_data() {
 
 
 ################################################################################
-#
 #  INSTALL GAME DATA
-#
-################################################################################
 
 
 install_game_data() {
@@ -1421,10 +1473,7 @@ install_game_data() {
 
 
 ################################################################################
-#
 #  BUILD SDL3 FROM SOURCE
-#
-################################################################################
 
 
 build_sdl3() {
@@ -1445,7 +1494,7 @@ build_sdl3() {
                         -DSDL_TEST_LIBRARY=OFF \
                         -DSDL_TESTS=OFF
 
-                run_quietly_if_silent cmake --build build -j$(($(nproc)+1))
+                run_quietly_if_silent cmake --build build -j"$(($(nproc)+1))"
 
                 run_quietly_if_silent sudo cmake --install build --prefix "$dir_local"
 
@@ -1459,10 +1508,7 @@ build_sdl3() {
 
 
 ################################################################################
-#
 #  GET, BUILD, AND INSTALL YAMAGI QUAKE II FROM SOURCE CODE
-#
-################################################################################
 
 
 collect_yamagi_srcdocs() {
@@ -1505,12 +1551,12 @@ collect_yamagi_srcdocs() {
 
 build_and_install_yamagi() {
         local -A yamagi_names2urls=(
-                [3zb2]="https://github.com/yquake2/3zb2.git"
+                [3zb2]="https://github.com/eremitecurmudgeon/3zb2.git"
                 [ctf]="https://github.com/yquake2/ctf.git"
-                [ref_gl4]="https://github.com/yquake2/ref_gl4.git"
+                [ref_gl4]="https://github.com/eremitecurmudgeon/ref_gl4.git"
                 [ref_vk]="https://github.com/yquake2/ref_vk.git"
                 [rogue]="https://github.com/yquake2/rogue.git"
-                [slightmechanicaldestruction]="https://github.com/yquake2/slightmechanicaldestruction.git"
+                [slightmechanicaldestruction]="https://github.com/eremitecurmudgeon/slightmechanicaldestruction.git"
                 [xatrix]="https://github.com/yquake2/xatrix.git"
                 [yquake2]="https://github.com/yquake2/yquake2.git"
                 [zaero]="https://github.com/yquake2/zaero.git"
@@ -1521,12 +1567,12 @@ build_and_install_yamagi() {
         for yamagi_name in "${!yamagi_names2urls[@]}" ; do
 
                 log_msg 2 "\n --- Building Yamagi component: $yamagi_name (${yamagi_names2urls[$yamagi_name]}) ---"
-
                 cd_and_log "$builds"
                 git clone "${git_opt[@]}" "${yamagi_names2urls[$yamagi_name]}"
                 cd_and_log "$yamagi_name"
+
                 run_quietly_if_silent make clean
-                run_quietly_if_silent env PKG_CONFIG_PATH="$dir_local/lib/pkgconfig" make -j$(($(nproc)+1)) \
+                run_quietly_if_silent env PKG_CONFIG_PATH="$dir_local/lib/pkgconfig" make -j"$(($(nproc)+1))" \
                         WITH_SDL3=yes \
                         WITH_SYSTEMWIDE=yes \
                         WITH_SYSTEMDATADIR="$dir_game_share" \
@@ -1561,11 +1607,18 @@ build_and_install_yamagi() {
 
                         sudo unzip "${unzip_opt[@]}" -o "$builds/$yamagi_name/misc/assets.zip"
 
-                        sudo mv "${v_opt[@]}" -f  "$dir_game_share/$yamagi_name/3ZBMaps.lst"   "$dir_game_share/$yamagi_name/3zbmaps.lst"
-                        sudo mv "${v_opt[@]}" -f  "$dir_game_share/$yamagi_name/3ZBConfig.cfg" "$dir_game_share/$yamagi_name/3zbconfig.cfg"
-                        sudo rm "${rm_v_opt[@]}" -rf "$dir_game_share/docs/$yamagi_name"
-                        sudo mv "${v_opt[@]}" -f  "$dir_game_share/$yamagi_name/User Guide" "$dir_game_share/docs/$yamagi_name"
+                        sudo mv "${v_opt[@]}" -f  "$dir_game_share/$yamagi_name/3ZBMaps.lst" "$dir_game_share/$yamagi_name/3zbmaps.lst"
 
+                        # STAGE ALL 3ZB2 *.CFG FILES FOR USER ~/.yq2/3zb2/ (KEEP OUT OF /usr/share)
+                        mkdir "${v_opt[@]}" -p "$user_mod_cfgs/3zb2"
+                        local zb_cfg zb_base
+                        while IFS= read -r -d '' zb_cfg ; do
+                                zb_base="${zb_cfg##*/}"
+                                sudo install "${v_opt[@]}" -m 0644 -o "$USER" -g "$(id -gn)" \
+                                        "$zb_cfg" "$user_mod_cfgs/3zb2/${zb_base,,}"
+                                sudo rm "${rm_v_opt[@]}" -f "$zb_cfg"
+                        done < <(find "$dir_game_share/$yamagi_name" -maxdepth 1 -type f \
+                                -iname '*.cfg' -print0)
                 else
                         local target_mod_dir="$yamagi_name"
                         [[ "$yamagi_name" == "slightmechanicaldestruction" ]] && target_mod_dir="smd"
@@ -1589,10 +1642,7 @@ build_and_install_yamagi() {
 
 
 ################################################################################
-#
 #  INSTALL USER CONFIGS
-#
-################################################################################
 
 install_user_configs() {
         log_msg 1 " USER HOME:  $user_home"
@@ -1600,60 +1650,95 @@ install_user_configs() {
 
         cd_and_log "$working_dir"
 
+        # SYMLINK CHECK AND DEFENSE
+        if [[ -L "$user_yq2" && ! -d "$user_yq2" ]] ; then
+                echo -e "\n ERROR: $user_yq2 is a broken symlink (-> $(readlink "$user_yq2"))." >&2
+                echo -e " Fix or remove the broken symlink and re-run.\n" >&2
+                exit 1
+        fi
+
+        # ENSURE ALL GAME AND MOD SUBDIRECTORIES EXIST IN ~/.yq2
+        mkdir "${v_opt[@]}" -p \
+                "$user_yq2"/{3zb2,baseq2,ctf,jugfull,rogue,smd,xatrix,zaero}
+
+        # INSTALL MOD-SPECIFIC USER CONFIGS (3zb2, ctf) IF NOT ALREADY PRESENT
+        local mod_name mod_cfg_src mod_cfg_dst
+        for mod_name in 3zb2 ctf ; do
+                if [[ -d "$user_mod_cfgs/$mod_name" ]] ; then
+                        for mod_cfg_src in "$user_mod_cfgs/$mod_name"/*.cfg ; do
+                                [[ -f "$mod_cfg_src" ]] || continue
+                                mod_cfg_dst="$user_yq2/$mod_name/${mod_cfg_src##*/}"
+                                if [[ ! -f "$mod_cfg_dst" ]] ; then
+                                        cp "${v_opt[@]}" "$mod_cfg_src" "$mod_cfg_dst"
+                                        config_install_notes+=(
+                                                "Installed default $mod_name/${mod_cfg_src##*/} into $user_yq2/$mod_name/"
+                                        )
+                                else
+                                        config_install_notes+=(
+                                                "Existing $mod_name/${mod_cfg_src##*/} left untouched."
+                                        )
+                                fi
+                        done
+                fi
+        done
+
         local base_cfg="$user_yq2/baseq2/config.cfg"
         local auto_cfg="$user_yq2/baseq2/autoexec.cfg"
-        local backup_ts
-        backup_ts=$(date '+%Y%m%d-%H%M%S')
 
         # CASE 1: FRESH INSTALL (NEITHER config.cfg NOR autoexec.cfg EXISTS)
         if [[ ! -f "$base_cfg" && ! -f "$auto_cfg" ]] ; then
-                mkdir "${v_opt[@]}" -p "$user_yq2/baseq2"
                 cp "${v_opt[@]}" "$game_configs/config.cfg" "$base_cfg"
                 cp "${v_opt[@]}" "$game_configs/autoexec.cfg" "$auto_cfg"
-                config_install_notes+=("Installed default config.cfg and autoexec.cfg into $user_yq2/baseq2/")
+                config_install_notes+=(
+                        "Installed default baseq2/config.cfg and autoexec.cfg"
+                )
                 return 0
         fi
 
         # CHECK IF EXISTING CONFIGS ALREADY CONTAIN YAMAGI-SPECIFIC CVARS
-        local yamagi_marker_regex='^[[:space:]]*(set[[:space:]]+)?(aimfix|g_monsterfootsteps|r_retexturing|vid_renderer|s_occlusion_strength|s_reverb_preset|gl4_intensity)([[:space:]]|$)'
+        local marker_cvars='aimfix|g_monsterfootsteps|r_retexturing|vid_renderer'
+        marker_cvars+='|s_occlusion_strength|s_reverb_preset|gl4_intensity'
+        marker_cvars+='|vk_underwater|vk_postprocess'
+        local yamagi_marker_regex="^[[:space:]]*(set[[:space:]]+)?($marker_cvars)([[:space:]]|$)"
         local has_yamagi_tuning=0
 
-        if [[ -f "$base_cfg" ]] && grep -Eq "$yamagi_marker_regex" "$base_cfg" ; then
+        if [[ -f "$base_cfg" ]] && grep -Eiq "$yamagi_marker_regex" "$base_cfg"
+        then
                 has_yamagi_tuning=1
         fi
-        if [[ -f "$auto_cfg" ]] && grep -Eq "$yamagi_marker_regex" "$auto_cfg" ; then
+        if [[ -f "$auto_cfg" ]] && grep -Eiq "$yamagi_marker_regex" "$auto_cfg"
+        then
                 has_yamagi_tuning=1
         fi
 
-        # CASE 2: POWER USER ALREADY TUNED YAMAGI SETTINGS — LEAVE COMPLETELY UNTOUCHED
+        # CASE 2: POWER USER ALREADY TUNED YAMAGI — LEAVE UNTOUCHED
         if (( has_yamagi_tuning == 1 )) ; then
-                log_msg 1 " Existing Yamagi Quake II configuration detected — leaving user configs untouched."
-                config_install_notes+=("Existing Yamagi Quake II configuration detected in $user_yq2/baseq2/ — left completely untouched.")
+                log_msg 1 " Existing Yamagi config detected — leaving untouched."
+                config_install_notes+=(
+                        "Existing Yamagi Quake II config in $user_yq2/baseq2/ left untouched."
+                )
                 return 0
         fi
 
-        # CASE 3: LEGACY / VANILLA CONFIG DETECTED — BACK UP AND APPEND MISSING ENHANCEMENTS
-        if [[ -f "$base_cfg" ]] ; then
-                cp "${v_opt[@]}" -p "$base_cfg" "${base_cfg}.bak.${backup_ts}"
-                config_install_notes+=("Backed up existing config.cfg to ${base_cfg}.bak.${backup_ts}")
-        else
-                cp "${v_opt[@]}" "$game_configs/config.cfg" "$base_cfg"
-                config_install_notes+=("Installed default config.cfg into $user_yq2/baseq2/")
-        fi
-
+        # CASE 3: LEGACY / VANILLA CONFIG — APPEND ENHANCEMENTS TO autoexec.cfg
+        # (ORIGINAL FILES WERE ALREADY ARCHIVED BY backup_user_configs)
         local had_auto_cfg=0
         if [[ -f "$auto_cfg" ]] ; then
                 had_auto_cfg=1
-                cp "${v_opt[@]}" -p "$auto_cfg" "${auto_cfg}.bak.${backup_ts}"
-                config_install_notes+=("Backed up existing autoexec.cfg to ${auto_cfg}.bak.${backup_ts}")
         fi
 
         local -a recommended_cvars=(
                 'aimfix|1|Fix vanilla Quake II crosshair bullet drift'
-                'g_monsterfootsteps|1|Enable downloaded Yamagi monster footstep sounds'
-                'g_disruptor|1|Ground Zero: enable cut Disruptor weapon and ammo spawns'
-                'r_retexturing|1|Enable downloaded Yamagi high-resolution textures and models'
-                'ogg_enable|1|Enable downloaded Yamagi OGG soundtrack'
+                'g_monsterfootsteps|1|Enable Yamagi monster footstep sounds'
+                'g_disruptor|1|Ground Zero: enable cut Disruptor weapon'
+                'r_retexturing|1|Enable high-resolution textures and models'
+                'r_polyblend|1|Screen flash on damage / item pickup (Vulkan)'
+                'vk_device|-1|Prefer first discrete GPU (-1 = auto)'
+                'vk_postprocess|1|Enable Vulkan color/gamma post-processing'
+                'vk_sampleshading|1|Enable MSAA sample shading in Vulkan'
+                'vk_texturemode|VK_MIPMAP_LINEAR|Trilinear texture filtering'
+                'vk_underwater|1|Underwater screen warp effect (Vulkan)'
+                'ogg_enable|1|Enable Yamagi OGG soundtrack'
                 's_openal|1|Enable OpenAL 3D positional audio'
                 's_underwater|1|Enable OpenAL underwater audio filter'
                 's_occlusion_strength|0.5|Muffle sounds behind walls and doors'
@@ -1667,39 +1752,45 @@ install_user_configs() {
                 IFS='|' read -r cvar val desc <<< "$entry"
 
                 # SKIP IF PRESENT IN EITHER EXISTING config.cfg OR autoexec.cfg
-                if [[ -f "$base_cfg" ]] && grep -Eq "^[[:space:]]*(set[[:space:]]+)?${cvar}([[:space:]]|$)" "$base_cfg" ; then
+                if [[ -f "$base_cfg" ]] && \
+                   grep -Eiq "^[[:space:]]*(set[[:space:]]+)?${cvar}([[:space:]]|$)" \
+                   "$base_cfg" ; then
                         continue
                 fi
-                if [[ -f "$auto_cfg" ]] && grep -Eq "^[[:space:]]*(set[[:space:]]+)?${cvar}([[:space:]]|$)" "$auto_cfg" ; then
+                if [[ -f "$auto_cfg" ]] && \
+                   grep -Eiq "^[[:space:]]*(set[[:space:]]+)?${cvar}([[:space:]]|$)" \
+                   "$auto_cfg" ; then
                         continue
                 fi
                 if (( added_count == 0 )) ; then
                         if (( had_auto_cfg == 1 )) ; then
                                 echo "" >> "$auto_cfg"
                         fi
-                        echo "// Added by Yamagi Quake II Installer (existing bindings and settings preserved)" >> "$auto_cfg"
+                        {
+                                echo "// Added by Yamagi Quake II Installer"
+                                echo "// (existing bindings and settings preserved)"
+                        } >> "$auto_cfg"
                 fi
-                printf 'set %-22s "%s"  // %s\n' "$cvar" "$val" "$desc" >> "$auto_cfg"
+                printf 'set %-22s "%s"  // %s\n' "$cvar" "$val" "$desc" \
+                        >> "$auto_cfg"
                 added_count=$((added_count + 1))
         done
 
         if (( added_count > 0 )) ; then
-                config_install_notes+=("Appended $added_count Yamagi enhancement setting(s) to $auto_cfg (existing bindings preserved).")
+                config_install_notes+=(
+                        "Appended $added_count Yamagi setting(s) to $auto_cfg"
+                )
         else
-                config_install_notes+=("All recommended Yamagi settings were already present — no changes made to $auto_cfg.")
+                config_install_notes+=(
+                        "All recommended Yamagi settings already present in $auto_cfg"
+                )
         fi
 }
 
 
 
-
 ################################################################################
-#
 #  REFRESH MENU CACHE
-#
-################################################################################
-
-
 
 
 refresh_desktop_caches() {
@@ -1722,10 +1813,7 @@ refresh_desktop_caches() {
 
 
 ################################################################################
-#
 #  MAKE AND INSTALL DESKTOP ENTRIES AND INSTALL ICONS
-#
-################################################################################
 
 
 install_desktop_entries() {
@@ -1811,7 +1899,7 @@ install_desktop_entries() {
 	Name=Quake II Keyboard Map
 	Icon=quake2-docs
 	Categories=Game;ActionGame;
-	Exec=xdg-open $dir_game_share/docs/baseq2/Quake2_Keyboard_Map.pdf
+	Exec=xdg-open "$dir_game_share/docs/baseq2/Quake2_Keyboard_Map.pdf"
 	_desktop_pdf_entry_
 
 
@@ -1822,7 +1910,7 @@ install_desktop_entries() {
 	Name=All Quake II Documents
 	Icon=quake2-docs
 	Categories=Game;ActionGame;
-	Exec=xdg-open $dir_game_share/docs
+	Exec=xdg-open "$dir_game_share/docs"
 	_desktop_docs_dir_entry_
 
         # VALIDATE AND INSTALL DESKTOP FILES
@@ -1857,10 +1945,7 @@ install_desktop_entries() {
 
 
 ################################################################################
-#
 #  NORMALIZE PERMISSIONS AND OWNERSHIP
-#
-################################################################################
 
 normalize_permissions() {
         log_msg 1 "\n NORMALIZING GAME FILE AND DIRECTORY PERMISSIONS\n"
@@ -1873,31 +1958,38 @@ normalize_permissions() {
 
 
 ################################################################################
-#
 #  SMOKE TEST FUNCTIONS
-#
-################################################################################
-
 
 run_smoke_cmd() {
         local test_key="$1"
-        shift
+        local expect_regex="$2"
+        shift 2
         local cmd_out rc=0
 
         cmd_out=$(timeout 30s "$@" </dev/null 2>&1) || rc=$?
         sleep 1
 
-        if (( rc == 0 )) ; then
+        if (( rc == 0 )) && \
+           { [[ -z "$expect_regex" ]] || printf '%s\n' "$cmd_out" | grep -Eq "$expect_regex" ; } ; then
                 smoketest_status["$test_key"]="PASS"
                 smoketest_output["$test_key"]="OK"
         elif (( rc == 124 )) ; then
                 smoketest_status["$test_key"]="FAIL"
                 smoketest_output["$test_key"]="Timed out after 30s"
                 smoketest_failures=$((smoketest_failures + 1))
+        elif (( rc == 0 )) ; then
+                smoketest_status["$test_key"]="FAIL"
+                smoketest_output["$test_key"]=$(printf '%s\n' "$cmd_out" | \
+                        grep -E 'Sys_LoadLibrary failed|Failed to load|Error:|ERROR:' | tail -n 1 || true)
+                [[ -z "${smoketest_output[$test_key]}" ]] && \
+                        smoketest_output["$test_key"]="Did not match expected output: $expect_regex"
+                smoketest_failures=$((smoketest_failures + 1))
         else
                 smoketest_status["$test_key"]="FAIL"
-                smoketest_output["$test_key"]=$(printf '%s\n' "$cmd_out" | grep -E 'Error:|ERROR:|failed|Couldn'\''t' | tail -n 1)
-                [[ -z "${smoketest_output[$test_key]}" ]] && smoketest_output["$test_key"]="Exit code $rc"
+                smoketest_output["$test_key"]=$(printf '%s\n' "$cmd_out" | \
+                        grep -E 'Error:|ERROR:|Failed to load|failed|Couldn'\''t' | tail -n 1 || true)
+                [[ -z "${smoketest_output[$test_key]}" ]] && \
+                        smoketest_output["$test_key"]="Exit code $rc"
                 smoketest_failures=$((smoketest_failures + 1))
         fi
 }
@@ -1906,13 +1998,14 @@ run_smoke_tests() {
         if [ "$run_smoketest" != "1" ] ; then
                 return 0
         fi
-
         local smoketest_order=(
                 sdl3_linkage
                 missing_libs
                 quake2_symlink
                 share_file_perms
                 share_dir_perms
+                share_cfg_layout
+                user_cfg_layout
                 desktop_validate
                 system_icons
                 renderer_gl4
@@ -1932,6 +2025,8 @@ run_smoke_tests() {
                 [quake2_symlink]="Quake II Binary in PATH"
                 [share_file_perms]="Game Data File Permissions (0644)"
                 [share_dir_perms]="Game Data Directory Permissions (0755)"
+                [share_cfg_layout]="System Config Isolation (Only yq2.cfg)"
+                [user_cfg_layout]="User Config Directories & Mod Configs"
                 [desktop_validate]="Desktop Entry Validation"
                 [system_icons]="System SVG Icons Installed"
                 [renderer_gl4]="Quake II OpenGL 4 Renderer"
@@ -1945,9 +2040,17 @@ run_smoke_tests() {
                 [mod_zaero]="${desktop_dirs2names[zaero]}"
         )
 
-        local missing_so bad_files bad_dirs desktop_ok dir_name
-        local smoke_vid_args mod gui_test test_name
-
+        local   bad_dirs \
+                bad_files \
+                desktop_ok \
+                dir_name \
+                gui_test \
+                missing_so \
+                mod \
+                smoke_vid_args \
+                stray_cfgs \
+                test_name \
+                user_cfg_err
 
         if [ "$sabotage" == "1" ] ; then
                 if [[ "${system_capabilities[has_display]}" != "1" ]] ; then
@@ -1970,12 +2073,16 @@ run_smoke_tests() {
 
         # BINARY, LIBRARY, AND LINKAGE CHECKS (ALWAYS RUN, EVEN HEADLESS)
         log_msg 1 " Checking SDL3 linkage and shared libraries..."
-        if ldd "$dir_game_lib/quake2" | grep -q "libSDL3" ; then
+        local sdl3_ldd
+        sdl3_ldd=$(ldd "$dir_game_lib/quake2" "$dir_game_lib"/*.so \
+                2>/dev/null | grep "libSDL3" | head -n 1 || true)
+        if [[ -n "$sdl3_ldd" ]] ; then
                 smoketest_status[sdl3_linkage]="PASS"
-                smoketest_output[sdl3_linkage]=$(ldd "$dir_game_lib/quake2" | grep "libSDL3" | awk '{print $1 " => " $3}')
+                smoketest_output[sdl3_linkage]=$(awk '{print $1 " => " $3}' \
+                        <<< "$sdl3_ldd")
         else
                 smoketest_status[sdl3_linkage]="FAIL"
-                smoketest_output[sdl3_linkage]="libSDL3 not linked in $dir_game_lib/quake2"
+                smoketest_output[sdl3_linkage]="libSDL3 not linked in $dir_game_lib"
                 smoketest_failures=$((smoketest_failures + 1))
         fi
 
@@ -2019,6 +2126,54 @@ run_smoke_tests() {
                 smoketest_failures=$((smoketest_failures + 1))
         fi
 
+        # SYSTEM AND USER CONFIG LAYOUT CHECKS
+        stray_cfgs=$(find "$dir_game_share" -type f -iname '*.cfg' \
+                ! -path "$dir_game_share/baseq2/yq2.cfg" | head -n 1)
+        if [[ -f "$dir_game_share/baseq2/yq2.cfg" && -z "$stray_cfgs" ]] ; then
+                smoketest_status[share_cfg_layout]="PASS"
+                smoketest_output[share_cfg_layout]="Only baseq2/yq2.cfg present in $dir_game_share"
+        elif [[ ! -f "$dir_game_share/baseq2/yq2.cfg" ]] ; then
+                smoketest_status[share_cfg_layout]="FAIL"
+                smoketest_output[share_cfg_layout]="Missing $dir_game_share/baseq2/yq2.cfg"
+                smoketest_failures=$((smoketest_failures + 1))
+        else
+                smoketest_status[share_cfg_layout]="FAIL"
+                smoketest_output[share_cfg_layout]="Unexpected config in system share: $stray_cfgs"
+                smoketest_failures=$((smoketest_failures + 1))
+        fi
+
+        user_cfg_err=""
+        for dir_name in 3zb2 baseq2 ctf jugfull rogue smd xatrix zaero ; do
+                if [[ ! -d "$user_yq2/$dir_name" ]] ; then
+                        user_cfg_err="Missing $user_yq2/$dir_name"
+                        break
+                fi
+        done
+        if [[ -z "$user_cfg_err" && ! -f "$user_yq2/3zb2/3zbconfig.cfg" ]] ; then
+                user_cfg_err="Missing $user_yq2/3zb2/3zbconfig.cfg"
+        fi
+        if [[ -z "$user_cfg_err" && ! -f "$user_yq2/ctf/server.cfg" ]] ; then
+                user_cfg_err="Missing $user_yq2/ctf/server.cfg"
+        fi
+        if [[ -z "$user_cfg_err" ]] ; then
+                local upper_cfg
+                upper_cfg=$(find -H "$user_yq2" -maxdepth 2 \
+                        \( -type f -o -xtype f \) -iname '*.cfg' \
+                        ! -name '*.cfg' ! -path "$user_yq2/backups/*" \
+                        -print | head -n 1)
+                if [[ -n "$upper_cfg" ]] ; then
+                        user_cfg_err="Non-lowercase config filename: $upper_cfg"
+                fi
+        fi
+        if [[ -z "$user_cfg_err" ]] ; then
+                smoketest_status[user_cfg_layout]="PASS"
+                smoketest_output[user_cfg_layout]="All 8 dirs, 3zbconfig.cfg, and ctf/server.cfg OK"
+        else
+                smoketest_status[user_cfg_layout]="FAIL"
+                smoketest_output[user_cfg_layout]="$user_cfg_err"
+                smoketest_failures=$((smoketest_failures + 1))
+        fi
+
         # DESKTOP ENTRIES AND SVG ICONS CHECK
         desktop_ok=1
         for dir_name in "${!desktop_dirs2names[@]}" baseq2-pdf docs ; do
@@ -2047,18 +2202,28 @@ run_smoke_tests() {
 
         # RENDERER AND MOD RUNTIME CHECKS (ADAPT TO has_display AND has_graphics)
         if [[ "${system_capabilities[has_display]}" == "1" ]] ; then
+                local smoke_cfgdir=".yq2_smoketest"
+                local -a smoke_base_args=(-cfgdir "$smoke_cfgdir")
+
+                rm -rf "${user_home:?}/${smoke_cfgdir}"
+
                 smoke_vid_args=()
                 if [[ "${system_capabilities[has_graphics]}" == "0" ]] ; then
                         log_msg 1 " No hardware DRI device detected; testing mods with software renderer..."
                         smoke_vid_args=(+set vid_renderer soft)
                 fi
-
                 if [[ "${system_capabilities[has_graphics]}" == "1" ]] ; then
                         log_msg 1 " Testing OpenGL 4 renderer..."
-                        run_smoke_cmd "renderer_gl4" "$dir_game_lib/quake2" +set vid_renderer gl4 +quit
+                        run_smoke_cmd "renderer_gl4" \
+                                "Successfully loaded ref_gl4\.so as rendering backend\." \
+                                "$dir_game_lib/quake2" "${smoke_base_args[@]}" \
+                                +set vid_renderer gl4 +quit
 
                         log_msg 1 " Testing Vulkan renderer..."
-                        run_smoke_cmd "renderer_vk" "$dir_game_lib/quake2" +set vid_renderer vk +quit
+                        run_smoke_cmd "renderer_vk" \
+                                "Successfully loaded ref_vk\.so as rendering backend\." \
+                                "$dir_game_lib/quake2" "${smoke_base_args[@]}" \
+                                +set vid_renderer vk +quit
                 else
                         log_msg 1 " Skipping hardware renderer tests (no DRI device detected)..."
                         smoketest_status[renderer_gl4]="SKIP"
@@ -2067,12 +2232,23 @@ run_smoke_tests() {
                         smoketest_output[renderer_vk]="Skipped (no hardware DRI device)"
                         smoketest_skipped=$((smoketest_skipped + 2))
                 fi
-
-                for mod in 3zb2 ctf jugfull rogue smd xatrix zaero ; do
-                        log_msg 1 " Testing mod: $mod..."
-                        log_msg 2 " Running smoke command: $dir_game_lib/quake2 ${smoke_vid_args[*]} +set game $mod +quit"
-                        run_smoke_cmd "mod_$mod" "$dir_game_lib/quake2" "${smoke_vid_args[@]}" +set game "$mod" +quit
-                done
+		local expect_pat
+		for mod in 3zb2 ctf jugfull rogue smd xatrix zaero ; do
+			case "$mod" in
+				3zb2)    expect_pat="Forcing deathmatch\\." ;;
+				jugfull) expect_pat="Game is baseq2 built on" ;;
+				smd)     expect_pat="Slight Mechanical Destruction" ;;
+				*)       expect_pat="Game is ${mod} built on" ;;
+			esac
+			log_msg 1 " Testing mod: $mod..."
+			log_msg 2 " Running smoke command: $dir_game_lib/quake2" \
+				"${smoke_base_args[*]} ${smoke_vid_args[*]}" \
+				"+set game $mod +map q2dm1 +quit"
+			run_smoke_cmd "mod_$mod" "$expect_pat" \
+				"$dir_game_lib/quake2" "${smoke_base_args[@]}" \
+				"${smoke_vid_args[@]}" +set game "$mod" +map q2dm1 +quit
+		done
+                rm "${rm_v_opt[@]}" -rf "${user_home:?}/${smoke_cfgdir}"
         else
                 log_msg 1 " No active graphical display detected; skipping renderer and mod startup tests..."
                 for gui_test in renderer_gl4 renderer_vk mod_3zb2 mod_ctf mod_jugfull mod_rogue mod_smd mod_xatrix mod_zaero ; do
@@ -2122,10 +2298,7 @@ run_smoke_tests() {
 
 
 ################################################################################
-#
 #  FINAL CLEAN UP
-#
-################################################################################
 
 
 cleanup_temp_dirs() {
@@ -2134,15 +2307,12 @@ cleanup_temp_dirs() {
         if [ "$delete_downloads" == "1" ] ;       then rm "${rm_v_opt[@]}" -rf "${downloads:?}" ;       fi
         if [ "$delete_game_data" == "1" ] ;       then rm "${rm_v_opt[@]}" -rf "${game_data:?}" ;       fi
         if [ "$delete_desktop_entries" == "1" ] ; then rm "${rm_v_opt[@]}" -rf "${desktop_staging:?}" ; fi
+        if [ "$delete_user_mod_cfgs" == "1" ] ;   then rm "${rm_v_opt[@]}" -rf "${user_mod_cfgs:?}" ;   fi
 }
 
 
-
 ################################################################################
-#
 #  UNINSTALL YAMAGI QUAKE II SUITE
-#
-################################################################################
 
 uninstall_yamagi() {
         log_msg 1 "\n UNINSTALLING YAMAGI QUAKE II SUITE\n"
@@ -2185,7 +2355,7 @@ uninstall_yamagi() {
 
         # REMOVE LOCAL STAGING / DOWNLOADS IN assets/ (KEEPING REPO-TRACKED configs, docs, icons)
         local staging_dir
-        for staging_dir in "$builds" "$downloads" "$game_data" "$desktop_staging" ; do
+        for staging_dir in "$builds" "$downloads" "$game_data" "$desktop_staging" "$user_mod_cfgs" ; do
                 if [[ -d "$staging_dir" ]] ; then
                         rm "${rm_v_opt[@]}" -rf "$staging_dir"
                 fi
@@ -2219,10 +2389,7 @@ uninstall_yamagi() {
 
 
 ################################################################################
-#
 #  MAIN ENTRY POINT
-#
-################################################################################
 
 
 main() {
@@ -2238,6 +2405,7 @@ main() {
         run_preflight_checks
         install_prerequisites
         prepare_directories
+        backup_user_configs
         download_game_data
         prepare_game_data
         install_game_data
@@ -2252,11 +2420,10 @@ main() {
         # TURN OFF TRACE BEFORE FINAL SUMMARY IF LEVEL 3 WAS ACTIVE
         set +x 2>/dev/null || true
 
-
         # END THE sudo KEEPALIVE AND THEN PRINT EXIT MESSAGE
         cleanup_sudo
 
-        # SHOW USER CONFIG CONFIG CHANGES IF THERE WERE ANY
+        # SHOW USER CONFIG CHANGES IF THERE WERE ANY
         if (( ${#config_install_notes[@]} > 0 )) ; then
                 log_msg 1 "\n USER CONFIGURATION SUMMARY:"
                 for note in "${config_install_notes[@]}" ; do
@@ -2278,10 +2445,7 @@ main() {
 
 
 ################################################################################
-#
 #  LOGGING AND VERBOSITY HELPERS
-#
-################################################################################
 
 
 setup_logging() {

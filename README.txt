@@ -250,15 +250,17 @@ Contents:
   (under "All Quake II Documents").
 
   On fresh installs, the installer writes a pre-tuned autoexec.cfg to
-  ~/.yq2/baseq2/autoexec.cfg. If an existing non-Yamagi autoexec.cfg is
-  detected, the installer backs it up and appends the following Yamagi-specific
-  cvars (most of which do not have in-game menu options):
+  ~/.yq2/baseq2/autoexec.cfg (paired with config.cfg defaulting to OpenGL 4
+  at automatic native desktop resolution). If an existing non-Yamagi
+  autoexec.cfg is detected, the installer backs it up and appends core
+  Yamagi and Vulkan enhancements without altering user bindings or settings:
 
   Gameplay & Bugfixes:
     aimfix "1"                     Fix vanilla crosshair bullet drift
     g_monsterfootsteps "1"         Enable monster footstep sounds
     g_commanderbody_nogod "0"      Keep Tank Commander body indestructible
     g_fix_triggered "1"            Fix broken triggered spawns in expansions
+    g_disruptor "1"                Ground Zero: enable cut Disruptor weapon
 
   Engine Timing & Client Behavior:
     busywait "1"                   Tight timing loop for smooth frame pacing
@@ -268,17 +270,23 @@ Contents:
     sv_optimize_sp_loadtime "31"   Enable all single-player map load speedups
     sv_optimize_mp_loadtime "31"   Enable all multiplayer map load speedups
 
-  Visual & OpenGL 4 Fine-Tuning:
+  Visual, OpenGL 4 & Vulkan Fine-Tuning:
     cl_laseralpha "0.5"            Slightly more visible laser beams (def: 0.3)
     r_farsee "1"                   Increase max draw distance (4096 -> 8192)
     r_fixsurfsky "1"               Fix interior sky-surface lighting leaks
-    gl_polyblend "1"               Screen flash on damage / item pickup
+    gl_polyblend "1"               Screen flash on damage / item pickup (GL)
     gl_zfix "1"                    Mitigate z-fighting on overlapping brushes
     gl4_colorlight "1"             Colored lighting (0 = greyscale software)
     gl4_intensity "1.5"            3D world lighting intensity
     gl4_intensity_2D "1.5"         2D HUD/menu/console intensity
     gl4_particle_square "0"        Round GL particles (1 = square software)
     gl4_usefbo "1"                 Use FBO for underwater screen warp effect
+    r_polyblend "1"                Screen flash on damage / item pickup (Vulkan)
+    vk_device "-1"                 Prefer first discrete GPU (-1 = auto)
+    vk_postprocess "1"             Enable Vulkan color/gamma post-processing
+    vk_sampleshading "1"           Enable MSAA sample shading in Vulkan
+    vk_texturemode "VK_MIPMAP_LINEAR" Trilinear texture filtering (matches GL4)
+    vk_underwater "1"              Underwater screen warp effect (matches GL4)
 
   Advanced Audio & Music:
     al_driver "libopenal.so.1"     OpenAL shared library

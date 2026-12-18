@@ -8,7 +8,11 @@
 *.log
 log-install.log*
 .shellcheck*
+# Local validation harness and logs (never commit)
+container-test-logs/
 /container-test-logs/
+test_containers.sh
+
 
 # Downloaded game archives and extracted assets (never commit)
 *.zip
