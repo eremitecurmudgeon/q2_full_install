@@ -30,6 +30,12 @@ installation with automated smoke tests.
   `rogue`, `smd`, `xatrix`, and `zaero` from upstream and maintained community
   Git repositories (`jugfull` is installed from downloaded game data and
   requires no compiled binary).
+- **Maintained Community Forks & Fixes:** Builds community mission packs and
+  components from maintained Git forks carrying targeted fixes not yet merged
+  upstream. Slight Mechanical Destruction is now fully playable with all known
+  crashes resolved through patches currently available only via these
+  repositories. Additional fixes are awaiting review while a very busy
+  development team works through an active release cycle.
 - **Pre-Flight System Checks:** Validates Bash version (4.3+), Linux
   distribution compatibility, free disk space (8.0 GiB recommended minimum),
   external host reachability, system RAM (3.5 GiB total / 1.5 GiB usable), and
@@ -153,6 +159,11 @@ The installer explicitly validates the following Linux distributions:
   non-Debian Linux system and wish to test an installation, see Developer
   Options below, read all the documentation, and have a look at the shell
   script code. Good luck and let us know how it goes!
+- **Compiler Warnings on Newer Releases:** Newer releases such as Ubuntu 26.04
+  and Linux Mint 27 ship stricter C compilers that may print non-fatal warnings
+  while building older mission pack source code. As long as the installer
+  completes and passes its smoke tests, the warnings are harmless and the games
+  will play normally.
 
 ## ChromeOS Notes
 

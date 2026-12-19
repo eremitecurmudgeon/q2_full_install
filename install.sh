@@ -366,8 +366,10 @@ log_msg() {
 }
 
 cd_and_log() {
-        cd "$1" || return 1
-        log_msg 1 "\n Directory Change:\n $PWD\n"
+        local target="$1"
+        [[ "$PWD" == "$target" ]] && return 0
+        cd "$target" || return 1
+        log_msg 1 "\n Current Directory:\n $PWD\n"
 }
 
 run_quietly_if_silent() {
