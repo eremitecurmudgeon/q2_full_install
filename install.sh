@@ -594,6 +594,14 @@ declare -A asset_files2urls=(
         ["models.zip"]="https://deponie.yamagi.org/quake2/assets/texturepack/models.zip"
 )
 
+
+declare -A download_sizes=(
+    ["footsteps.pkz"]=927904
+    ["models.zip"]=35712582
+    ["Quake 2.zip"]=897697828
+    ["textures.zip"]=392616668
+)
+
 declare -A asset_files2md5=(
         ["footsteps.pkz"]="5f845a2939d1190f4d9e78255cd39c58"
         ["models.zip"]="bc36b974148b973f443e8a08a17da41f"
@@ -1337,7 +1345,8 @@ download_game_data() {
                 "--retry-on-host-error"
         )
 
-        local filename url filepath expected_md5 actual_md5 attempt download_verified
+        local filename url filepath expected_md5 actual_md5 attempt \
+              download_verified expected_size actual_size
 
         cd_and_log "$downloads"
 
@@ -1346,18 +1355,28 @@ download_game_data() {
                 filepath="$downloads/$filename"
                 expected_md5="${asset_files2md5[$filename]}"
 
-                # CHECK IF FILE ALREADY EXISTS AND PASSES MD5 VERIFICATION
+
+                expected_size="${download_sizes[$filename]:-}"
+
+                # CHECK EXISTING FILE SIZE AND MD5 BEFORE DOWNLOADING
                 if [[ -f "$filepath" ]] ; then
-                        if verify_asset_md5 "$filename" ; then
+                        actual_size=$(stat -c '%s' -- "$filepath")
+                        if [[ -n "$expected_size" ]] && \
+                           (( actual_size < expected_size )) ; then
+                                log_msg 1 "\n [INFO] PARTIAL FILE: $filename"
+                                log_msg 1 "        Size: $actual_size / $expected_size"
+                                log_msg 1 "        Resuming download..."
+                        elif verify_asset_md5 "$filename" ; then
                                 log_msg 1 "\n [OK] VERIFIED EXISTING FILE: $filename"
                                 continue
                         else
-                                actual_md5=$(md5sum "$filepath" | awk '{print $1}')
-                                echo -e "\n [WARN] Existing file failed MD5 verification: $filename" >&2
-                                echo -e "        Expected: $expected_md5" >&2
-                                echo -e "        Actual  : $actual_md5" >&2
-                                echo -e "        Deleting corrupt file and re-downloading...\n" >&2
-                                rm "${rm_v_opt[@]}" -f "$filepath"
+                                actual_md5=$(md5sum "$filepath" \
+                                        | awk '{print $1}')
+                                echo -e "\n [WARN] Corrupt file: $filename" >&2
+                                echo -e "        Expected MD5 : $expected_md5" >&2
+                                echo -e "        Actual MD5   : $actual_md5" >&2
+                                echo -e "        Deleting and re-downloading...\n" >&2
+                                rm "${rm_v_opt[@]}" -f -- "$filepath"
                         fi
                 fi
 
