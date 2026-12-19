@@ -1358,6 +1358,15 @@ download_game_data() {
 
                 expected_size="${download_sizes[$filename]:-}"
 
+                # CHECK OWNERSHIP AND PERMISSIONS OF EXISTING FILES
+                if [[ ! -w "$downloads" ]] || \
+                   { [[ -e "$filepath" ]] && [[ ! -w "$filepath" ]]; } ; then
+                        echo -e "\n [ERROR] Not writable: $filepath" >&2
+                        echo -e "         Check ownership/perms on:" >&2
+                        echo -e "         $downloads" >&2
+                        exit 1
+                fi
+
                 # CHECK EXISTING FILE SIZE AND MD5 BEFORE DOWNLOADING
                 if [[ -f "$filepath" ]] ; then
                         actual_size=$(stat -c '%s' -- "$filepath")

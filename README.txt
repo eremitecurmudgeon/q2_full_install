@@ -57,7 +57,7 @@ Contents:
 
   * Complete Yamagi & Mod Documentation: Collects and installs available
     documentation and license files from the Yamagi repositories, mod
-    distributions, and this installs into /usr/share/games/quake2/docs/
+    distributions, and this installer, into /usr/share/games/quake2/docs/
     during installation.
 
   * Optional Plain-Text Logging: Logging is disabled by default and can be
@@ -69,8 +69,8 @@ Contents:
 ================================================================================
 
   * Supported Linux Operating System: Requires a Linux kernel. Debian and many
-    of the most popular Debian-derivative distributions are supported out of
-    the box (see Supported Distributions below).
+    of the most popular Debian-derivative distributions are supported out of the
+    box (see Supported Distributions below).
     - Unlisted Debian derivatives can be tested using --any-debian-distro.
     - Non-Debian Linux distributions can be attempted by advanced users using
       --any-linux-distro after reading the full documentation and Developer
@@ -147,8 +147,10 @@ Contents:
   Distribution          Supported Versions     Notes
   --------------------  ---------------------  -------------------------------
   Debian                12, 13 or newer        Native support
-  Ubuntu                22.04, 24.04 or newer  Native support
-  Linux Mint            21.x, 22.x or newer    Ubuntu-based
+  Ubuntu                22.04, 24.04, 26.04    Native support
+                        or newer
+  Linux Mint            21.x, 22.x, 27         Ubuntu-based
+                        or newer
   Pop!_OS               22.04 or newer         Ubuntu-based
   Kali Linux            Rolling / current      Debian-based
   MX Linux              23, 25 or newer        Debian-based
