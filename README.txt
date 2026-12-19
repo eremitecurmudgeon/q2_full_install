@@ -76,8 +76,8 @@ Contents:
 ================================================================================
 
   * Supported Linux Operating System: Requires a Linux kernel. Debian and many
-    of the most popular Debian-derivative distributions are supported out of the
-    box (see Supported Distributions below).
+    of the most popular Debian-derivative distributions are supported out of
+    the box (see Supported Distributions below).
     - Unlisted Debian derivatives can be tested using --any-debian-distro.
     - Non-Debian Linux distributions can be attempted by advanced users using
       --any-linux-distro after reading the full documentation and Developer
@@ -114,17 +114,28 @@ Contents:
   QUICK START
 ================================================================================
 
-  1. Make the installer executable:
-       chmod +x install.sh
+  Option A -- Download ZIP (no git required):
 
-  2. Run the installer as a regular user (do NOT run with sudo):
-       ./install.sh
+    1. On GitHub, click Code -> Download ZIP to save q2_full_install-main.zip.
 
-  3. Optional -- enable plain-text logging (writes ./log-install.log):
-       ./install.sh --write-log
+    2. Extract the archive and enter the directory:
+         unzip q2_full_install-main.zip
+         cd q2_full_install-main
 
-  4. Optional -- remove installed files (leaves ~/.yq2 saves/configs intact):
-       ./install.sh --uninstall
+    3. Run the installer as a regular user (do NOT run with sudo):
+         ./install.sh
+
+  Option B -- Clone with git:
+
+    1. Clone the repository and enter the directory:
+         git clone https://github.com/eremitecurmudgeon/q2_full_install.git
+         cd q2_full_install
+
+    2. Run the installer as a regular user (do NOT run with sudo):
+         ./install.sh
+
+  Optional -- enable plain-text logging (writes ./log-install.log):
+    ./install.sh --write-log
 
 ================================================================================
   GAMES INSTALLED
