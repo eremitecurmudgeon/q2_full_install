@@ -1420,13 +1420,19 @@ download_game_data() {
 ################################################################################
 #  PREPARE GAME DATA
 
-
 prepare_game_data() {
         # HIGH RES MODELS SKINS, TEXTURES, MONSTER FOOTSTEP SOUNDS
 
         cd_and_log "$downloads"
 
-        sudo cp "${v_opt[@]}" -f footsteps.pkz models.zip textures.zip "$dir_game_share/baseq2/"
+        sudo cp "${v_opt[@]}" -f footsteps.pkz models.zip textures.zip \
+                "$dir_game_share/baseq2/"
+
+        if [[ -f "$downloads/footsteps.pkz" ]] ; then
+                mkdir "${v_opt[@]}" -p "$game_data/docs/footsteps"
+                unzip "${unzip_opt[@]}" -j -o "$downloads/footsteps.pkz" \
+                        "LICENSE.txt" -d "$game_data/docs/footsteps/"
+        fi
 
         # CLEANUP
         if [ "$delete_downloads" == "1" ] ; then
@@ -1456,17 +1462,25 @@ prepare_game_data() {
                 rm "${rm_v_opt[@]}" -f "$downloads/Quake 2.zip"
         fi
 
+        # INSTALL DOCS INTO CENTRALIZED LOCATION
 
-        # INSTALL DOCS INTO CENTRALIZED $game_data/docs/<game_name>/
-
-        mkdir "${v_opt[@]}" -p "$game_data/docs/baseq2"
+        mkdir "${v_opt[@]}" -p \
+                "$game_data/docs/baseq2" \
+                "$game_data/docs/q2_full_install"
 
         if [ -d "$game_data/baseq2/docs" ] ; then
-                mv "${v_opt[@]}" -f "$game_data/baseq2/docs/"* "$game_data/docs/baseq2/"
+                mv "${v_opt[@]}" -f "$game_data/baseq2/docs/"* \
+                        "$game_data/docs/baseq2/"
                 rmdir "${v_opt[@]}" "$game_data/baseq2/docs"
         fi
 
-        cp "${v_opt[@]}" -f "$assets/Quake2_Keyboard_Map.pdf" "$game_data/docs/baseq2/"
+        cp "${v_opt[@]}" -f "$assets/Quake2_Keyboard_Map.pdf" \
+                "$game_data/docs/baseq2/"
+
+        if [[ -f "$working_dir/LICENSE" ]] ; then
+                cp "${v_opt[@]}" -f "$working_dir/LICENSE" \
+                        "$game_data/docs/q2_full_install/"
+        fi
 }
 
 
@@ -2415,8 +2429,12 @@ main() {
                 uninstall_yamagi
                 return 0
         fi
-
-        log_msg 2 " CONFIG: verbosity=$verbosity, run_system_checks=$run_system_checks, run_smoketest=$run_smoketest, delete_downloads=$delete_downloads, delete_builds=$delete_builds"
+        log_msg 2 " CONFIG: verbosity=$verbosity,\
+ run_system_checks=$run_system_checks,\
+ run_smoketest=$run_smoketest,\
+ delete_downloads=$delete_downloads,\
+ delete_builds=$delete_builds,\
+ delete_user_mod_cfgs=$delete_user_mod_cfgs"
 
         run_preflight_checks
         install_prerequisites

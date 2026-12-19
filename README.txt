@@ -31,8 +31,9 @@ Contents:
     (and builds SDL3 from source if libsdl3-dev is not available in apt).
 
   * Source Compilation: Builds yquake2 along with 3zb2, baseq2, ctf, rogue,
-    smd, xatrix, and zaero from upstream Git repositories (jugfull is
-    installed from downloaded game data and requires no compiled binary).
+    smd, xatrix, and zaero from upstream and maintained community Git
+    repositories (jugfull is installed from downloaded game data and requires
+    no compiled binary).
 
   * Pre-Flight System Checks: Validates Bash version (4.3+), Linux distribution
     compatibility, free disk space (8.0 GiB recommended minimum), external host
@@ -55,8 +56,9 @@ Contents:
     desktop Applications menu alongside game launchers.
 
   * Complete Yamagi & Mod Documentation: Collects and installs available
-    documentation from the upstream Yamagi repositories and mod distributions
-    on the fly during installation.
+    documentation and license files from the Yamagi repositories, mod
+    distributions, and this installs into /usr/share/games/quake2/docs/
+    during installation.
 
   * Optional Plain-Text Logging: Logging is disabled by default and can be
     enabled with --write-log (default filename: ./log-install.log, prefixed with
@@ -326,6 +328,13 @@ Contents:
     with their respective creators and rights holders (id Software, Rogue
     Entertainment, Xatrix Entertainment, Team Evolve, Sonic Mayhem, and the
     Yamagi Quake II project).
+
+    In the spirit of Free Software and Open Source, all available upstream
+    documentation, readme files, and third-party licenses from the Yamagi
+    Quake II repositories, community mods, asset packs, and this installer are
+    preserved and installed locally under /usr/share/games/quake2/docs/, which
+    can be opened directly from the "All Quake II Documents" entry in your
+    desktop Applications menu.
 
   Author & License:
     Copyright (c) 2026 Eremite Curmudgeon
