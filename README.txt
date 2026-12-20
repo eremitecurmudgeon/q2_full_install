@@ -189,12 +189,6 @@ Contents:
   documentation, and have a look at the shell script code. Good luck and let
   us know how it goes!
 
-  COMPILER WARNINGS ON NEWER RELEASES:
-  Newer releases such as Ubuntu 26.04 and Linux Mint 27 ship stricter C
-  compilers that may print non-fatal warnings while building older mission
-  pack source code. As long as the installer completes and passes its smoke
-  tests, the warnings are harmless and the games will play normally.
-
 ================================================================================
   CHROMEOS NOTES
 ================================================================================
