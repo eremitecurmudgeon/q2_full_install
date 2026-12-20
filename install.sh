@@ -2468,6 +2468,7 @@ main() {
 
         run_preflight_checks
         install_prerequisites
+        log_toolchain_info
         prepare_directories
         backup_user_configs
         download_game_data
@@ -2506,6 +2507,21 @@ main() {
         fi
 }
 
+
+
+################################################################################
+#  LOG TOOLCHAIN
+
+log_toolchain_info()
+{
+  local gcc_ver
+  if command -v gcc >/dev/null 2>&1; then
+    gcc_ver="$(gcc --version | head -n 1 || true)"
+  else
+    gcc_ver="not installed"
+  fi
+  log_msg 1 "TOOLCHAIN: gcc=${gcc_ver}"
+}
 
 
 ################################################################################
