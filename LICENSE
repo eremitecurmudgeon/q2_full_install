@@ -19,22 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
---------------------------------------------------------------------------------
-Third-Party Content & Credits
-
-This repository provides installation automation only and does not host,
-bundle, or claim ownership of any commercial game assets or upstream engine
-code. Game data and soundtrack files are fetched directly by the user from
-external mirrors during execution. All rights to Quake II, its official
-mission packs, community expansions, soundtrack, and engine ports remain
-with their respective creators and rights holders (id Software, Rogue
-Entertainment, Xatrix Entertainment, Team Evolve, Sonic Mayhem, and the
-Yamagi Quake II project).
-
-In the spirit of Free Software and Open Source, all available upstream
-documentation, readme files, and third-party licenses from the Yamagi
-Quake II repositories, community mods, asset packs, and this installer are
-preserved and installed locally under /usr/share/games/quake2/docs/, which
-can be opened directly from the "All Quake II Documents" entry in your
-desktop Applications menu.
