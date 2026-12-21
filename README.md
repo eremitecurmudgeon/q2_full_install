@@ -1,6 +1,6 @@
-[![ShellCheck](https://github.com)](https://github.com)
-![License](https://shields.io)
-![Last Commit](https://shields.io)
+[![ShellCheck](https://github.com/eremitecurmudgeon/q2_full_install/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/eremitecurmudgeon/q2_full_install/actions/workflows/shellcheck.yml)
+![License](https://img.shields.io/github/license/eremitecurmudgeon/q2_full_install)
+![Last Commit](https://img.shields.io/github/last-commit/eremitecurmudgeon/q2_full_install)
 
 # q2_full_install
 
@@ -258,17 +258,17 @@ installed locally and accessible directly from the desktop Applications menu
 On fresh installs, the installer writes a pre-tuned `autoexec.cfg` to
 `~/.yq2/baseq2/autoexec.cfg` (paired with `config.cfg` defaulting to OpenGL 4
 at automatic native desktop resolution). If an existing non-Yamagi
-`autoexec.cfg` is detected, the installer backs it up and appends core Yamagi
-and Vulkan enhancements without altering user bindings or settings:
+`autoexec.cfg` is detected, the installer backs it up and appends core
+Yamagi, GL4, and Vulkan enhancements without user key maps or settings.
 
 ### Gameplay & Bugfixes
 
 ```text
-aimfix "1"                     Fix vanilla crosshair bullet drift
-g_monsterfootsteps "1"         Enable monster footstep sounds
-g_commanderbody_nogod "0"      Keep Tank Commander body indestructible
+aimfix "1"                     Fix vanilla Quake II crosshair bullet drift
+g_monsterfootsteps "1"         Enable Yamagi monster footstep sounds
+g_commanderbody_nogod "0"      Tank Commander body destructible 1=yes 2=no
 g_fix_triggered "1"            Fix broken triggered spawns in expansions
-g_disruptor "1"                Ground Zero: enable cut Disruptor weapon
+g_disruptor "1"                Ground Zero: enable Disruptor weapon
 ```
 
 ### Engine Timing & Client Behavior
