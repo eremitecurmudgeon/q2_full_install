@@ -1506,10 +1506,14 @@ prepare_game_data() {
         cp "${v_opt[@]}" -f "$assets/Quake2_Keyboard_Map.pdf" \
                 "$game_data/docs/baseq2/docs/"
 
-        if [[ -f "$working_dir/LICENSE" ]] ; then
-                cp "${v_opt[@]}" -f "$working_dir/LICENSE" \
-                        "$game_data/docs/q2_full_install/docs/"
-        fi
+        local doc
+        for doc in LICENSE NOTICE README.md README.txt ; do
+                if [[ -f "$working_dir/$doc" ]] ; then
+                        cp "${v_opt[@]}" -f "$working_dir/$doc" \
+                                "$game_data/docs/q2_full_install/docs/"
+                fi
+        done
+
 }
 
 
