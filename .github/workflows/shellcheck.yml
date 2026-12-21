@@ -1,0 +1,27 @@
+name: ShellCheck
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - install.sh
+      - .github/workflows/shellcheck.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - install.sh
+      - .github/workflows/shellcheck.yml
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check Bash syntax and ShellCheck
+        run: |
+          bash -n install.sh
+          shellcheck install.sh

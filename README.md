@@ -1,3 +1,7 @@
+[![ShellCheck](https://github.com)](https://github.com)
+![License](https://shields.io)
+![Last Commit](https://shields.io)
+
 # q2_full_install
 
 **Automated Installer for the Yamagi Quake II (yquake2) Suite**
