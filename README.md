@@ -1,5 +1,5 @@
 [![ShellCheck](https://github.com/eremitecurmudgeon/q2_full_install/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/eremitecurmudgeon/q2_full_install/actions/workflows/shellcheck.yml)
-![License](https://img.shields.io/github/license/eremitecurmudgeon/q2_full_install)
+[![License](https://img.shields.io/github/license/eremitecurmudgeon/q2_full_install?v=2)](./LICENSE)
 ![Last Commit](https://img.shields.io/github/last-commit/eremitecurmudgeon/q2_full_install)
 
 # q2_full_install
