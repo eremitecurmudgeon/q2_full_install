@@ -1459,9 +1459,9 @@ prepare_game_data() {
                 "$dir_game_share/baseq2/"
 
         if [[ -f "$downloads/footsteps.pkz" ]] ; then
-                mkdir "${v_opt[@]}" -p "$game_data/docs/footsteps"
+                mkdir "${v_opt[@]}" -p "$game_data/docs/footsteps/docs"
                 unzip "${unzip_opt[@]}" -j -o "$downloads/footsteps.pkz" \
-                        "LICENSE.txt" -d "$game_data/docs/footsteps/"
+                        "LICENSE.txt" -d "$game_data/docs/footsteps/docs/"
         fi
 
         # CLEANUP
@@ -1493,23 +1493,22 @@ prepare_game_data() {
         fi
 
         # INSTALL DOCS INTO CENTRALIZED LOCATION
-
         mkdir "${v_opt[@]}" -p \
-                "$game_data/docs/baseq2" \
-                "$game_data/docs/q2_full_install"
+                "$game_data/docs/baseq2/docs" \
+                "$game_data/docs/q2_full_install/docs"
 
         if [ -d "$game_data/baseq2/docs" ] ; then
                 mv "${v_opt[@]}" -f "$game_data/baseq2/docs/"* \
-                        "$game_data/docs/baseq2/"
+                        "$game_data/docs/baseq2/docs/"
                 rmdir "${v_opt[@]}" "$game_data/baseq2/docs"
         fi
 
         cp "${v_opt[@]}" -f "$assets/Quake2_Keyboard_Map.pdf" \
-                "$game_data/docs/baseq2/"
+                "$game_data/docs/baseq2/docs/"
 
         if [[ -f "$working_dir/LICENSE" ]] ; then
                 cp "${v_opt[@]}" -f "$working_dir/LICENSE" \
-                        "$game_data/docs/q2_full_install/"
+                        "$game_data/docs/q2_full_install/docs/"
         fi
 }
 
@@ -1666,6 +1665,16 @@ build_and_install_yamagi() {
                         cd_and_log "$dir_game_share"
 
                         sudo unzip "${unzip_opt[@]}" -o "$builds/$yamagi_name/misc/assets.zip"
+
+                        if [[ -d "$dir_game_share/3zb2/User Guide" ]] ; then
+                                sudo mkdir "${v_opt[@]}" -p \
+                                        "$dir_game_share/docs/3zb2/docs"
+                                sudo rm "${rm_v_opt[@]}" -rf \
+                                        "$dir_game_share/docs/3zb2/docs/User Guide"
+                                sudo mv "${v_opt[@]}" \
+                                        "$dir_game_share/3zb2/User Guide" \
+                                        "$dir_game_share/docs/3zb2/docs/"
+                        fi
 
                         sudo mv "${v_opt[@]}" -f  "$dir_game_share/$yamagi_name/3ZBMaps.lst" "$dir_game_share/$yamagi_name/3zbmaps.lst"
 
@@ -1889,8 +1898,12 @@ install_desktop_entries() {
                 [zaero]="Unofficial Quake II Mod"
         )
 
+        local guide_url="file://$dir_game_share/docs/3zb2/docs"
+        guide_url+="/User%%20Guide/3rd%%20Zigock%%20II%%20Users%%20Guide"
+        guide_url+="%%20v0.93.htm"
+
         local -A desktop_dirs2manualpath=(
-                [3zb2-html]="file://$dir_game_share/docs/3zb2/3rd%%20Zigock%%20II%%20Users%%20Guide%%20v0.93.htm"
+                [3zb2-html]="$guide_url"
         )
 
         local gnome_schema="org.gnome.desktop.app-folders"
@@ -1959,7 +1972,7 @@ install_desktop_entries() {
 	Name=Quake II Keyboard Map
 	Icon=quake2-docs
 	Categories=Game;ActionGame;
-	Exec=xdg-open "$dir_game_share/docs/baseq2/Quake2_Keyboard_Map.pdf"
+	Exec=xdg-open "$dir_game_share/docs/baseq2/docs/Quake2_Keyboard_Map.pdf"
 	_desktop_pdf_entry_
 
 
